@@ -79,10 +79,10 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Measure the fresh-session nudge, installed on 2026-11-16: first add logging
-for the idle nudge, so the measurement can count when it fires; then, after
-2026-11-23, run the local cost audit and `transcript-audit` against its
-acceptance check.
+Measure the fresh-session nudge, installed on 2026-11-16: after 2026-11-23,
+run the local cost audit and `transcript-audit` against its acceptance check.
+Claude Code records each idle nudge in the transcript as a `hook_success`
+attachment with `hookEvent` `UserPromptSubmit`, so the count needs no logging.
 Misfire baseline, 2026-11-10 to 2026-11-16: Claude Code `no-next-action` 1,
 `prose-question` 0, `commit-unverified` 119 (101 in one project); Codex
 `no-next-action` 6, against 1 the week before (Codex has no Stop hook).
