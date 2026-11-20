@@ -31,3 +31,19 @@ Action taken:
 - The agent commit gate also blocks setup commits in throwaway scratch repos.
   Worked around by staging instead of committing; follow-up trigger: a
   second occurrence.
+
+## 2026-11-20 — Reflection and a prerequisite left in a local checkpoint
+
+Context: publish prep and fixes from the peer report (five commits); the
+reflection was deferred to the next session.
+
+Action taken:
+- The session ended with its reflection and a measurement prerequisite (idle
+  nudge logging) recorded only in the git-ignored checkpoint → reflected in
+  the next session and moved the prerequisite into the plan's next step,
+  because the plan owns next work and a checkpoint can be lost. Follow-up
+  trigger: a second deferred reflection.
+- Dropping the post-commit menu left the nudge milestone describing the Stop
+  hook as shared with it, and the doc-sync gate on that commit missed it →
+  fixed the plan text. Follow-up trigger: a second missed stale
+  cross-reference; then add a planted `doc-check` fixture for it.
