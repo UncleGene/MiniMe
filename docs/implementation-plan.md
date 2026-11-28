@@ -29,6 +29,9 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
   end of a MiniMe turn. A text option list at the end of a MiniMe turn is
   blocked too (Decision 19): from its install on 2026-11-20 to 2026-11-28,
   `transcript-audit` found no `prose-choice` or `prose-question`.
+- A low-risk, in-repo, reversible next step that the plan, a checkpoint or an
+  accepted work list named before the turn starts without a question
+  (Decision 20); unrecorded steps and unsettled decisions are still asked.
 - Fresh-session nudge (Decision 17): after a commit past about 300k tokens of
   context, or on the first prompt after more than an hour idle, a Claude Code
   hook recommends a handoff, `/clear` and `minime-orient`, never blocking. In

@@ -34,7 +34,8 @@ Filter step: drop any question whose answer is dictated by spec or
 convention (e.g., "do you agree with the slice?" when the spec is
 unambiguous), and settle a choice that only places or names code (see
 `minime-decision-prompt`), stating it in the slice. Restate the slice and
-wait; do not bundle it as a question.
+wait, or state and start it per step 6's exception; do not bundle it as a
+question.
 
 Negative example — refuse this pattern:
 > "Here are the slice details. (a) Do you approve? (b) What commit shape?
@@ -79,7 +80,8 @@ in blocking-priority order).
    architecture notes, and milestone readiness before finalizing.
 6. Stop and wait for user confirmation before any implementation work.
    Do not read code, open implementation files, or plan code edits until
-   the user confirms.
+   the user confirms. Exception: when the slice is a recorded next step
+   (Interaction rules), state it and start it.
 
 **Granularity:** Choose one cohesive milestone gap or end-to-end workflow.
 Too small = a single helper that only has value alongside sibling pieces.
@@ -156,8 +158,13 @@ unresolved scope or product question, such as revising the slice.
 
 ## Interaction rules
 
-- End with `Recommended next action: <one concrete step>`. If that step is a
-  check or gate that needs no user input, run it now instead of stopping.
+- End with `Recommended next action: <one concrete step>`. Do that step now
+  instead of stopping when it needs no user input: a check or gate, or a
+  recorded next step — one the plan, a session checkpoint or a work list the
+  user accepted named before this turn, that the user's latest message does
+  not redirect, and that is low risk (`minime-course-correction-triage`), in
+  the repo and reversible. Ask when it needs an unsettled decision or a
+  destructive, paid or out-of-repo action.
 - Before a feature or behavior change, check it against accepted requirements
   and decisions, name its impact, and confirm its value; route non-trivial
   cases through `minime-course-correction-triage`.

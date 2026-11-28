@@ -185,8 +185,9 @@ Present a structured orchestration summary:
 - Recommended next action
 
 After the summary, continue automatically when the next action is a required
-gate, check, or workflow step. Do not present a prompt that asks whether to
-commit or run simplification/review; mandatory gates are not user choices.
+gate, check, or workflow step, or a recorded next step (Interaction rules). Do
+not present a prompt that asks whether to commit or run simplification/review;
+mandatory gates are not user choices.
 
 Delegate to minime-decision-prompt only when a genuine user-facing choice
 remains. Read its skill file and follow its procedure — do NOT render the menu
@@ -199,15 +200,22 @@ depend on the chain outcome:
   for MiniMe-style workflows, this routes through `minime-project-commit`
   or through a repo-local commit skill that the project guide names and that
   delegates to it.
-- Quality-guard PASSED + slice emitted before implementation: **Start the
-  selected slice** / **Revise this slice** / **Stop and reflect**.
+- Quality-guard PASSED + slice emitted before implementation: start it
+  without asking when it is a recorded next step (Interaction rules);
+  otherwise **Start the selected slice** / **Revise this slice** / **Stop
+  and reflect**.
 - Quality-guard BLOCKED: **Fix the block reason and re-run** / **Abort**.
 - No work remaining in current phase: **Scope next phase** / **Stop**.
 
 ## Interaction rules
 
-- End with `Recommended next action: <one concrete step>`. If that step is a
-  check or gate that needs no user input, run it now instead of stopping.
+- End with `Recommended next action: <one concrete step>`. Do that step now
+  instead of stopping when it needs no user input: a check or gate, or a
+  recorded next step — one the plan, a session checkpoint or a work list the
+  user accepted named before this turn, that the user's latest message does
+  not redirect, and that is low risk (`minime-course-correction-triage`), in
+  the repo and reversible. Ask when it needs an unsettled decision or a
+  destructive, paid or out-of-repo action.
 - Before a feature or behavior change, check it against accepted requirements
   and decisions, name its impact, and confirm its value; route non-trivial
   cases through `minime-course-correction-triage`.

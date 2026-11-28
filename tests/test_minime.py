@@ -2454,26 +2454,48 @@ class DocumentationConsistencyTests(unittest.TestCase):
         "AGENTS.md": ["**premise check** — can the request work as stated"],
     }
 
+    def _assert_phrases(self, guards: dict[str, list[str]]) -> None:
+        """Each file contains each pinned phrase, whitespace- and case-insensitively."""
+        for path, phrases in guards.items():
+            text = " ".join((REPO_ROOT / path).read_text(encoding="utf-8").lower().split())
+            with self.subTest(path=path):
+                self.assertEqual([p for p in phrases if p not in text], [])
+
+    RECORDED_STEP_GUARDS = {
+        "skills/minime-orient/SKILL.md": ["is a recorded next step (interaction rules), state it"],
+        "skills/minime-implementation-step-selector/SKILL.md": [
+            "when the slice is a recorded next step (interaction rules), state it and start it"],
+        "skills/minime/SKILL.md": ["or a recorded next step (interaction rules)",
+                                   "without asking when it is a recorded next step"],
+        "skills/minime-scope-boundary/SKILL.md": [
+            "named before this turn, that the user's latest message does not redirect",
+            "ask when it needs an unsettled decision"],
+        "AGENTS.md": ["named before this turn, that the user's latest message does not redirect"],
+    }
+
+    def test_recorded_next_steps_start_without_asking(self):
+        """Decision 20: a session asked which work to start when the checkpoint
+        already recorded it. The skills that offered a next-step menu must start
+        a recorded step instead; the shared rule keeps the user-redirect and
+        stop conditions. This pins wording: rephrasing a rule means updating its
+        phrase here.
+        """
+        self._assert_phrases(self.RECORDED_STEP_GUARDS)
+
     def test_intake_checks_the_premise_before_design_questions(self):
         """Regression: three design questions were asked for a cross-host
         second opinion before anyone asked whether a reviewer without the
         session's context could work, and an offload premise turned out false.
         This pins wording: rephrasing a rule means updating its phrase here.
         """
-        for path, phrases in self.PREMISE_GUARDS.items():
-            text = " ".join((REPO_ROOT / path).read_text(encoding="utf-8").lower().split())
-            with self.subTest(path=path):
-                self.assertEqual([p for p in phrases if p not in text], [])
+        self._assert_phrases(self.PREMISE_GUARDS)
 
     def test_ceremony_scales_with_risk_tier(self):
         """Decision 16: intake and questions scale with one risk scale, and the
         user sees a mechanism explained before options that depend on it.
         This pins wording: rephrasing a rule means updating its phrase here.
         """
-        for path, phrases in self.RISK_TIER_GUARDS.items():
-            text = " ".join((REPO_ROOT / path).read_text(encoding="utf-8").lower().split())
-            with self.subTest(path=path):
-                self.assertEqual([p for p in phrases if p not in text], [])
+        self._assert_phrases(self.RISK_TIER_GUARDS)
 
     def test_step_selector_delegates_the_gate_chain_instead_of_restating_it(self):
         """Regression: the selector's copy of the commit gate chain drifted and

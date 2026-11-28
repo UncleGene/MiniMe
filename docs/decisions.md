@@ -443,3 +443,34 @@ current position.
   round-trip a week. The audit loads the detector from the repo's gate
   script and the hook runs the installed copy, so they agree after a
   reinstall.
+
+## Decision 20 — Recorded next steps start without asking
+
+- Status: accepted.
+- Context: the shared contract let an agent continue without asking only into
+  a check or gate, so a session still stopped to ask which work to start when
+  the plan or checkpoint already named it. From 2026-11-01 to 2026-11-28 the
+  user answered 400 next-step questions that had a recommended option, and
+  picked it in 274 (counted from local transcripts); in the other 126 they
+  chose another option or typed a new direction, so most such questions were
+  round-trips but not all.
+- Decision: an agent states and starts, without asking, a next step that the
+  plan, a session checkpoint or a work list the user accepted named before the
+  current turn and the user's latest message does not redirect, when the step
+  is low risk (Decision 16), in the repo and reversible. A step the agent
+  recorded during the turn does not qualify, so it cannot authorize its own
+  continuation; one it recorded earlier was shown as that turn's recommended
+  next action, and a new turn starts only on a user message. Steps that are
+  not recorded, or that need a product, architecture, safety or privacy
+  decision, a destructive or paid action or an out-of-repo write, are still
+  asked about. The rule lives in each skill's interaction rules; `minime-
+  orient`, `minime-implementation-step-selector` and `minime` start such a
+  step instead of offering a menu.
+- Alternatives: start any step recommended with high confidence (by past
+  answers it would override the user about one time in three); change only
+  `minime-orient` (misses the same stop after commits and other skills).
+- Consequences: a step recorded days earlier may start when the user's
+  priorities have moved; the user redirects mid-turn. Unlike "go" (Decision
+  18), it covers only recorded steps and never starts a commit loop over
+  unrecorded work. Revisited if the user redirects started recorded steps
+  often.

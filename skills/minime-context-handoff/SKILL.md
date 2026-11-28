@@ -81,8 +81,13 @@ downstream skill needs.
 
 ## Interaction rules
 
-- End with `Recommended next action: <one concrete step>`. If that step is a
-  check or gate that needs no user input, run it now instead of stopping.
+- End with `Recommended next action: <one concrete step>`. Do that step now
+  instead of stopping when it needs no user input: a check or gate, or a
+  recorded next step — one the plan, a session checkpoint or a work list the
+  user accepted named before this turn, that the user's latest message does
+  not redirect, and that is low risk (`minime-course-correction-triage`), in
+  the repo and reversible. Ask when it needs an unsettled decision or a
+  destructive, paid or out-of-repo action.
 - Before a feature or behavior change, check it against accepted requirements
   and decisions, name its impact, and confirm its value; route non-trivial
   cases through `minime-course-correction-triage`.

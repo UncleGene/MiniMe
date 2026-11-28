@@ -157,7 +157,10 @@ Recommended next action: <one concrete next step>
 and quality work routes through `minime`'s default routing.
 ```
 
-When the briefing ends with two or more viable next actions, delegate to
+When the checkpoint's remaining work or the plan's next action is a recorded
+next step (Interaction rules), state it after the briefing and start it
+through its owner skill; do not ask which step to take. Otherwise, when the
+briefing ends with two or more viable next actions, delegate to
 `minime-decision-prompt` — read its skill file and follow its procedure. The
 numbered list above is the briefing's content, not the question; rendering it
 as the question leaves the user a prose menu to type against.
@@ -181,8 +184,13 @@ follow its full procedure. Do not approximate from memory.
 
 ## Interaction rules
 
-- End with `Recommended next action: <one concrete step>`. If that step is a
-  check or gate that needs no user input, run it now instead of stopping.
+- End with `Recommended next action: <one concrete step>`. Do that step now
+  instead of stopping when it needs no user input: a check or gate, or a
+  recorded next step — one the plan, a session checkpoint or a work list the
+  user accepted named before this turn, that the user's latest message does
+  not redirect, and that is low risk (`minime-course-correction-triage`), in
+  the repo and reversible. Ask when it needs an unsettled decision or a
+  destructive, paid or out-of-repo action.
 - Before a feature or behavior change, check it against accepted requirements
   and decisions, name its impact, and confirm its value; route non-trivial
   cases through `minime-course-correction-triage`.

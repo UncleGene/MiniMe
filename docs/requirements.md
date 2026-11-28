@@ -193,7 +193,8 @@ Links: Decisions 8/10; REQ-001/003/006.
 ## REQ-010 — Cost-appropriate execution
 
 Status: active; Claude Code review and doc check run forked on the fast tier;
-intake and questions scale with one risk scale (Decision 16); in Claude Code
+intake and questions scale with one risk scale (Decision 16), and recorded
+low-risk next steps start without a question (Decision 20); in Claude Code
 a hook recommends a fresh session once context passes 300k tokens
 (Decision 17). Cost is measured with the maintainer's local tooling, not
 published (Decision 10).
@@ -215,7 +216,7 @@ tier reaches the host through a generated adapter (Decision 14). A routing
 change is accepted only if the priced cost per gated change, main context plus
 the subagents it starts, falls and fixture detection holds.
 
-Links: Decisions 1/9/10/14/16; REQ-003/007/009; TranscriptAuditCLITests.
+Links: Decisions 1/9/10/14/16/20; REQ-003/007/009; TranscriptAuditCLITests.
 
 ## REQ-011 — Host adoptability
 

@@ -161,7 +161,8 @@ spans more than one step, or when you just want to know what to do next:
   select, plan, implement, validate and commit loop without a menu after
   each commit. It stops for unsettled product, architecture, safety or
   privacy decisions, destructive or paid actions, and failures outside the
-  current step.
+  current step. A low-risk, reversible step the plan or checkpoint already
+  recorded starts without "Go".
 
 Go to a specific skill directly only when the task clearly needs just that
 skill, as in the table below.
@@ -173,7 +174,8 @@ Open your agent in the project you want to work on (not in the MiniMe clone):
 ```text
 you:   /minime what next?
 agent: reads the guide, plan and git state, checks for unsettled decisions
-       and ends with "Recommended next action: <one step>"
+       and ends with "Recommended next action: <one step>"; a low-risk step
+       the plan already names it starts without asking
 you:   go
 agent: implements the step, runs doc sync, scope check, simplification,
        review and your project's tests, commits, and continues with the

@@ -135,8 +135,13 @@ completes without a recommendation leaves the session stranded — this is a
 contract violation, not a neutral handoff.
 
 **When the recommended next action is a gate, check, or workflow step that
-requires no user input or decision, execute it in the same turn — do not
-stop at an arbitrary uncommitted state.** Only stop to present the
+requires no user input or decision, execute it in the same turn — do not stop
+at an arbitrary uncommitted state.** The same holds for a recorded next step:
+one the plan, a session checkpoint or a work list the user accepted named
+before this turn, that the user's latest message does not redirect, and that
+is low risk (`minime-course-correction-triage`), in the repo and reversible.
+State it and start it (Decision 20); an unsettled decision or a destructive,
+paid or out-of-repo action is still asked. Only stop to present the
 recommendation when the next step requires user confirmation, input, or
 choice.
 
