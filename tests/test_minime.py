@@ -2078,7 +2078,12 @@ class AgentHookCLITests(unittest.TestCase):
              "could not list"),
             *[(f"index-only command: {command!r}", ["data/a.csv"], data, command, 0, "") for command in (
                 "git commit -q -F msg.txt", "git commit -s -m 'add rows; (why) `x` $(y)\n\nbody'",
-                'git commit -m "add rows (why)"', "git commit --quiet -m x\n")],
+                'git commit -m "add rows (why)"', "git commit --quiet -m x\n",
+                # Shapes agents write that the shell cannot expand: an apostrophe joined
+                # into single quotes, several messages, a heredoc with a quoted delimiter.
+                "git commit -m 'it'\"'\"'s rows'", "git commit -q -m 'subject' -m 'body $(y)'",
+                "git commit -q -F - <<'EOF'\nsubject $(y) `z`\n\nEOFX\nbody\nEOF",
+                "git commit -F /dev/stdin <<'EOF'\nx\nEOF\n")],
             *[(f"command beyond the index: {command!r}", ["data/a.csv"], data, command, 2, "accepts only a commit")
               for command in (
                   "git commit -am x", "git commit -a -m x", "git commit --all -m x", "git commit -m x data/a.csv",
@@ -2089,6 +2094,11 @@ class AgentHookCLITests(unittest.TestCase):
                   "git commit -m x && git --no-pager commit -a -m y", "git commit -m x 2>&1",
                   "git commit -m x \\\n -a", 'git commit -m "$(git add -A)"', "git commit -m `git add -A`",
                   "git commit -m 'a' 'b'", "git commit -F - <<EOF\nx\nEOF",
+                  "git commit -m 'a'\"$(y)\"'b'", "git commit -m 'a' -m \"$(y)\"",
+                  "git commit -m x && git push", "git commit -F - <<'EOF' && git push\nx\nEOF",
+                  # A delimiter line inside the body ends it, so what follows would run.
+                  "git commit -F - <<'EOF'\nx\nEOF\ntouch y\nEOF", "git commit -F - <<'EOF'\nx\nEOF\ntouch y",
+                  "git commit -F - <<-'EOF'\nx\n\tEOF\ntouch y\nEOF", "git commit -F msg <<'EOF'\nx\nEOF",
                   # macOS bash 3.2 ends this substitution at the first `)` and runs the rest.
                   "git commit -m \"$(cat <<'D'\nx)\"; touch y; echo \"\nD\n)\"")],
             # check-attr reads paths relative to its directory, diff prints top-level ones.

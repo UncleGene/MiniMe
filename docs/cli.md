@@ -174,16 +174,19 @@ Behavior:
   `git diff --cached --name-only` has the `commit-data` git attribute set
   (`git check-attr --cached`, run from the top level of the repository at the
   hook event's working directory, or at `-C <dir>` resolved from it) and the
-  command is exactly `git [-C <dir>] commit [-q|-s|-v|--no-edit] -m <message>`
-  or `-F <file>`,
-  alone in its call. The message is one plain word, a single-quoted string
-  (several lines allowed) or a double-quoted string without `$`, backtick,
-  backslash or `!`, so the shell cannot run anything before the commit; a
-  heredoc in `$(...)` is refused because macOS bash 3.2 can run text from its
-  body. A staged `.gitattributes` is never data. Otherwise the usual checks
-  apply; after a `Commit tier: data` line the block message names the
-  unmarked paths. Staging sent in the same parallel batch
-  as the commit can still change the index after the check.
+  command is exactly `git [-C <dir>] commit [-q|-s|-v|--no-edit]` followed by
+  one or more `-m <message>`, by `-F <file>`, or by `-F -` (or
+  `-F /dev/stdin`) fed a heredoc with a single-quoted delimiter (`<<'EOF'`),
+  alone in its call with nothing chained before or after it. A message is
+  one plain word, a single-quoted string (several lines allowed, apostrophes
+  joined in as `'"'"'`) or a double-quoted string without `$`, backtick,
+  backslash or `!`, so the shell cannot run anything before the commit. A
+  heredoc body may not hold a line equal to its delimiter, since text after
+  that line would run; a heredoc in `$(...)` is refused because macOS bash
+  3.2 can run text from its body. A staged `.gitattributes` is never data.
+  Otherwise the usual checks apply; after a `Commit tier: data` line the
+  block message names the unmarked paths. Staging sent in the same parallel
+  batch as the commit can still change the index after the check.
 - Any skill named `minime` or `minime-*` counts as a MiniMe skill, the
   `minime` orchestrator included.
 - Sessions that never loaded a MiniMe skill, commands that only mention

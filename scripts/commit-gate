@@ -94,17 +94,23 @@ DATA_MESSAGE = ("MiniMe commit gate: `Commit tier: data` needs the `commit-data`
                 "every staged path; {problem}. Unstage those paths, or state `Commit tier: full` and run "
                 "minime-project-commit with its checks." + _STAGE_NOTE)
 DATA_COMMAND_MESSAGE = ("MiniMe commit gate: every staged path is data, but the data tier accepts only a commit "
-                        "of the staged index alone in its call: `git [-C <dir>] commit [-q|-s|-v] -m <message>` "
-                        "or `-F <file>`, where the message is one plain word, a single-quoted string (lines "
-                        "allowed) or a double-quoted string without $, backtick, backslash or !; write a "
-                        "message with apostrophes to a file for -F. Stage in its own call first, or run "
-                        "minime-project-commit with its checks.")
+                        "of the staged index alone in its call, with nothing chained before or after it: "
+                        "`git [-C <dir>] commit [-q|-s|-v] -m <message>` (one or more), `-F <file>`, or "
+                        "`-F - <<'EOF'` with the message in the heredoc. A message is one plain word, a "
+                        "single-quoted string (lines allowed; write an apostrophe as '\"'\"') or a "
+                        "double-quoted string without $, backtick, backslash or !. Stage in its own call "
+                        "first, push in a later call, or run minime-project-commit with its checks.")
 # The only data-tier command shapes: one `git commit` of the index, nothing
 # before or after it, and a message the shell cannot expand into a command. A
 # heredoc in `$(...)` is left out: macOS bash 3.2 can run text from its body.
-# `-C <dir>` names the repository whose index is checked.
+# A heredoc fed to `-F -` needs a single-quoted delimiter, so its body is not
+# expanded, and no body line equal to the delimiter, since text after that
+# line would run as commands. `-C <dir>` names the repository whose index is
+# checked.
+_DATA_MESSAGE = r"(?:[\w.,:+/-]+|'[^']*'(?:\"'\"'[^']*')*|\"[^\"$`\\!]*\")"
 DATA_COMMIT_RE = re.compile(r"git(?: -C (?P<dir>[\w./-]+))? commit(?: -[qsv]+| --(?:quiet|verbose|signoff|no-edit))* "
-                            r"(?:-m (?:[\w.,:+/-]+|'[^']*'|\"[^\"$`\\!]*\")|-F [\w./-]+)")
+                            rf"(?:-m {_DATA_MESSAGE}(?: -m {_DATA_MESSAGE})*|-F [\w./-]+"
+                            r"|-F (?:-|/dev/stdin) <<'(?P<end>\w+)'\n(?:(?!(?P=end)\n)[^\n]*\n)*(?P=end))")
 NEXT_ACTION_RE = re.compile(r"recommended next action", re.I)
 STOP_MESSAGE = ("MiniMe next-action gate: this turn loaded a MiniMe skill, so end it with "
                 "`Recommended next action: <one concrete step>`. Add that line now.")

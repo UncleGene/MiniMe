@@ -65,7 +65,8 @@ tier: state `Commit tier: data — <why>`, run only the full project check the
 project guide names (or the full test, lint and type gates when it names
 none), re-read the diff, write the message and commit the index with
 `git commit -m '<message>'` (or `-F <file>`) alone in its call, after staging
-in an earlier call (`git -C <dir> commit` also works). The installed gate
+in an earlier call and before pushing in a later one; chain nothing to it
+(`git -C <dir> commit` also works). The installed gate
 recognises a data-tier commit from the attribute and that shape alone.
 
 In the light and full tiers, execute these checks sequentially — delegate to

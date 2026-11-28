@@ -156,7 +156,8 @@ a `Commit tier: data` line the message names the others; mark them in
 `.gitattributes` if they are data, or commit them in the full tier) and the
 command is one of the exact shapes the message lists, alone in its call (see
 the [CLI reference](cli.md#scriptsminime-claude-hook-installuninstall)): in
-short, `git [-C <dir>] commit -m '<message>'` or `-F <file>`.
+short, `git [-C <dir>] commit -m '<message>'`, `-F <file>` or
+`-F - <<'EOF'`, with a push or log in a later call.
 
 **The agent's turn is returned by "MiniMe choice gate".**
 This is the gate working: the turn ended by offering options as a text list.
