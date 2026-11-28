@@ -79,13 +79,25 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Measure the fresh-session nudge, installed on 2026-11-16: after 2026-11-23,
-run the local cost audit and `transcript-audit` against its acceptance check.
-Claude Code records each idle nudge in the transcript as a `hook_success`
-attachment with `hookEvent` `UserPromptSubmit`, so the count needs no logging.
-Misfire baseline, 2026-11-10 to 2026-11-16: Claude Code `no-next-action` 1,
-`prose-question` 0, `commit-unverified` 119 (101 in one project); Codex
-`no-next-action` 6, against 1 the week before (Codex has no Stop hook).
+Make `transcript-audit` count a `prose-question` only where the turn asks the
+user, then re-measure the fresh-session nudge and text option lists. It now
+flags any line of a turn's final text that ends in `?`, including the open
+questions a handoff records for the next session; three of the five Claude
+Code findings in the nudge's first week were such handoffs, which the nudge
+itself asks for.
+
+Measured 2026-11-28. Fresh-session nudge, 2026-11-17 to 2026-11-24: Opus 5.5
+cost above 300k context fell to 41.7% from 65.6% (the baseline week re-run
+with the same script), above 600k to 7.9% from 27.8%; median cost per gated
+Opus 5.5 turn since install $3.03 over 236 turns. About 63 commit nudges and
+one idle nudge fired. Claude Code misfires against the week before install:
+`commit-unverified` 91 (was 119), `no-next-action` 1 (1), `prose-question` 5
+(0). Text option lists since 2026-11-20: `prose-choice` 0, `prose-question` 3.
+Data commit tier: the gate refused 21 of the data-heavy project's 118 data-only
+commits for their command shape, each retried successfully at once; 13 used
+shapes the shell cannot expand and the gate now accepts, and 8 chained a push,
+log or echo after the commit, still refused. Two models in use are unpriced
+in the local cost tooling: `claude-fable-5-2` and `gpt-6.2-sol`.
 
 ## Cost baseline
 
