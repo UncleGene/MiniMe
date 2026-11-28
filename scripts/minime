@@ -1656,8 +1656,7 @@ def _transcript_findings(session: dict) -> list[dict]:
                 kinds["next-action-unformatted"] = "next step given without `Recommended next action:`"
             else:
                 kinds["no-next-action"] = "MiniMe skill turn ended without a next action"
-        if (turn["skills"] and not turn["asked_with_ui"]
-                and any(line.rstrip().endswith("?") for line in final.splitlines())):
+        if turn["skills"] and not turn["asked_with_ui"] and _commit_gate().ends_on_question(final):
             kinds["prose-question"] = "MiniMe skill turn asked a question without the choice UI"
         elif turn["skills"] and not turn["asked_with_ui"] and _commit_gate().offers_prose_choice(final):
             kinds["prose-choice"] = "MiniMe skill turn offered options as a text list without the choice UI"

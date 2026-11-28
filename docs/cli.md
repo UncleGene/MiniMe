@@ -322,8 +322,9 @@ Behavior:
 - Counts MiniMe skill loads per skill: slash commands, Skill-tool calls,
   injected `<skill>` blocks, `$minime*` mentions and reads of a `SKILL.md`.
 - Flags, once per turn: `no-next-action`, `next-action-unformatted`,
-  `prose-question` and `prose-choice` (a text option list, judged by the
-  repo's copy of the `Stop` hook's detector; Claude only),
+  `prose-question` (the reply's last prose line is a question) and
+  `prose-choice` (a text option list), both judged by the repo's copy of the
+  `Stop` hook's detectors (Claude only),
   `commit-unverified` (no test or check command
   earlier in the turn or since the previous commit) and
   `commit-without-commit-skill`. A Claude Code turn cut off during a tool call

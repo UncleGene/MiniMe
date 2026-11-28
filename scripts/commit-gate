@@ -453,7 +453,7 @@ def choice_blocked(event: dict) -> str:
     return CHOICE_MESSAGE.format(problem=problem) if problem else ""
 
 
-def _ends_on_question(text: str) -> bool:
+def ends_on_question(text: str) -> bool:
     """Whether a reply's last prose line, before any next-action line, is a
     question. Fenced code, quotes, headings and table rows are not prose."""
     fenced = False
@@ -524,7 +524,7 @@ def stop_blocked(event: dict) -> str:
         messages = [LEDGER_MESSAGE] if seen.ledger_due else []
         if seen.turn and not NEXT_ACTION_RE.search(seen.final):
             messages.append(STOP_MESSAGE)
-        if seen.turn and not seen.asked and _ends_on_question(seen.final):
+        if seen.turn and not seen.asked and ends_on_question(seen.final):
             messages.append(PROSE_QUESTION_MESSAGE)
         elif seen.turn and not seen.asked and offers_prose_choice(seen.final):
             messages.append(PROSE_CHOICE_MESSAGE)

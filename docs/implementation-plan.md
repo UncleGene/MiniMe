@@ -26,7 +26,14 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
   besides `review-eval --run`'s temporary folder.
 - Claude Code question hooks (Decision 13) are in place: one question per
   choice-UI call, in the decision-prompt shape, and no prose question at the
-  end of a MiniMe turn.
+  end of a MiniMe turn. A text option list at the end of a MiniMe turn is
+  blocked too (Decision 19): from its install on 2026-11-20 to 2026-11-28,
+  `transcript-audit` found no `prose-choice` or `prose-question`.
+- Fresh-session nudge (Decision 17): after a commit past about 300k tokens of
+  context, or on the first prompt after more than an hour idle, a Claude Code
+  hook recommends a handoff, `/clear` and `minime-orient`, never blocking. In
+  its first week the share of Opus 5.5 cost above 300k context fell to 41.7%
+  from 65.6% (Cost baseline) without raising the misfire counts.
 - `transcript-audit` reports skill loads, token counts and observable contract
   misfires from local transcripts, excluding `review-eval` runs. Pricing and
   cost per gated commit are measured with the maintainer's local tooling, which
@@ -79,25 +86,17 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Make `transcript-audit` count a `prose-question` only where the turn asks the
-user, then re-measure the fresh-session nudge and text option lists. It now
-flags any line of a turn's final text that ends in `?`, including the open
-questions a handoff records for the next session; three of the five Claude
-Code findings in the nudge's first week were such handoffs, which the nudge
-itself asks for.
+Measure the data commit tier after 2026-12-05, a week after its widened
+commit shapes were reinstalled (2026-11-28): replay the data-heavy project's
+refused data-only commits against the gate and check the milestone's
+acceptance. Before then, add the published list prices of `claude-fable-5-2`
+and `gpt-6.2-sol` to the local cost tooling, which counts their turns at $0.
 
-Measured 2026-11-28. Fresh-session nudge, 2026-11-17 to 2026-11-24: Opus 5.5
-cost above 300k context fell to 41.7% from 65.6% (the baseline week re-run
-with the same script), above 600k to 7.9% from 27.8%; median cost per gated
-Opus 5.5 turn since install $3.03 over 236 turns. About 63 commit nudges and
-one idle nudge fired. Claude Code misfires against the week before install:
-`commit-unverified` 91 (was 119), `no-next-action` 1 (1), `prose-question` 5
-(0). Text option lists since 2026-11-20: `prose-choice` 0, `prose-question` 3.
-Data commit tier: the gate refused 21 of the data-heavy project's 118 data-only
-commits for their command shape, each retried successfully at once; 13 used
-shapes the shell cannot expand and the gate now accepts, and 8 chained a push,
-log or echo after the commit, still refused. Two models in use are unpriced
-in the local cost tooling: `claude-fable-5-2` and `gpt-6.2-sol`.
+The first measurement, 2026-11-20 to 2026-11-28: the gate refused 21 of that
+project's 118 data-only commits for their command shape, each retried
+successfully at once; 13 used shapes the shell cannot expand, which the gate
+now accepts, and 8 chained a push, log or echo after the commit, still
+refused.
 
 ## Cost baseline
 
@@ -119,13 +118,15 @@ Claude Code `commit-unverified` 10 and `no-next-action` 3 in 65; Codex
 `no-next-action` 1 and `commit-unverified` 0 in 55, 18 of them copies a resumed
 session writes again.
 
-Opus 5.5 cost by context size per request, Claude Code, 2026-11-07 to
-2026-11-14, all projects: under 300k tokens 33.5%, 300k–600k 36.5%, over 600k
-30.1%. Resumes after more than an hour idle re-cached 10.2M tokens, about 5%
-of Opus cost. Median cost per gated Opus 5.5 commit turn in the same window:
-$3.59 over 218 turns, that project included, so not comparable with the
-table above; the nudge's acceptance compares against this figure
-(Decision 17).
+Opus 5.5 cost by context size per request, Claude Code, all projects, in the
+fresh-session nudge's first week (2026-11-17 to 2026-11-24): under 300k tokens
+58.3%, 300k–600k 33.8%, over 600k 7.9%, against 34.4%, 37.9% and 27.8% from
+2026-11-07 to 2026-11-14. Median cost per gated Opus 5.5 commit turn from
+2026-11-16 to 2026-11-28: $3.03 over 236 turns (2026-11-07 to 2026-11-14:
+$3.59), that project included, so not comparable with the table above. Claude
+Code misfires in the nudge's first week: `commit-unverified` 91,
+`no-next-action` 1, `prose-question` 0, against 119, 1 and 0 from 2026-11-10
+to 2026-11-16.
 
 ## Open milestones
 
@@ -134,9 +135,7 @@ with the full project gates.
 
 | Milestone | Goal | Acceptance |
 |---|---|---|
-| Fresh-session nudge | In Claude Code, an agent hook recommends a handoff, `/clear` and `minime-orient` when the last request's context exceeds about 300k tokens after a commit (the Stop hook returns the turn once per commit) or on the first prompt after more than an hour idle (a new `UserPromptSubmit` hook adds context); it never blocks a tool call or a commit (Decision 17). Installed 2026-11-16. | Hook tests cover both triggers, the threshold boundary, silence below it and one Stop return per commit with no loop; after a week installed, the local cost audit shows the share of Opus cost above 300k context below the 67% baseline (Cost baseline), and neither the median cost per gated turn nor the misfire counts rise. |
 | Data commit tier | A consuming repo marks its record paths with the neutral `commit-data` git attribute; `minime-project-commit` keeps them out of the doc, scope, simplifier and review checks, and a commit of data paths only takes the data tier, which runs only the project's full check; the Claude Code and Codex gate infers the data tier from the attribute on every staged path (Decisions 7/13). A tier line covers one commit in Claude Code; Codex transcripts are not parsed for commit results, so a Codex `light` line lasts the turn. Reinstalled 2026-11-20; the accepted commit shapes were widened on 2026-11-28, and the week restarts at their reinstall. | A week after reinstall, the data-heavy consuming project's transcripts show no data-tier commit-gate block and no reviewer or simplifier run on data-only commits, and mixed commits still run the checks on their non-data part. |
-| Text option lists | Agents ask choices through the choice UI and no longer owe a menu after every commit; the Claude Code Stop hook blocks a MiniMe turn that ends on a text option list, `transcript-audit` reports it as `prose-choice`, and the design-simplifier asks approval as one multi-select question (Decision 19). Installed 2026-11-20. | A week after install, `transcript-audit` shows no `prose-choice` finding and `prose-question` stays at 0. |
 | More stack profiles (lower priority) | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, counted on 2026-10-25. Ruby with Rails and ERB first (18 and 17 sessions), then Lua (16), then JavaScript (10). TypeScript (3), React and Vitest (0) wait until the warnings show demand; their marker rows in `stacks.md` stay so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
 
 ## Candidate skill changes

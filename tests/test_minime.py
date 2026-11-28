@@ -1157,20 +1157,33 @@ class TranscriptAuditCLITests(unittest.TestCase):
         self.assertEqual({f["project"] for f in report["findings"]}, {"project-1"})
         self.assertEqual([f for f in report["findings"] if f["session"] == "ffffffff"], [])
 
-    def test_reports_a_text_option_list(self):
+    def _findings_for_reply(self, text: str) -> list[str]:
+        """Finding types for one MiniMe turn that ends with this reply."""
         with tempfile.TemporaryDirectory() as d:
             claude = Path(d) / "claude"
             self._write(claude / "proj" / "bbbbbbbb-2222.jsonl", [
                 {"type": "user", "timestamp": "2026-10-01T00:00:00Z",
                  "message": {"role": "user", "content": "<command-name>/minime</command-name>"}},
-                {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text":
-                    "Options:\n1. Ship\n2. Test first\n\nRecommended next action: ship."}]}}])
+                {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}])
             result = subprocess.run(
                 [sys.executable, str(REPO_ROOT / "scripts" / "minime"), "transcript-audit",
                  "--claude-root", str(claude), "--codex-root", str(Path(d) / "none"), "--json"],
                 capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual([f["type"] for f in json.loads(result.stdout)["findings"]], ["prose-choice"])
+            return [f["type"] for f in json.loads(result.stdout)["findings"]]
+
+    def test_reports_a_text_option_list(self):
+        self.assertEqual(self._findings_for_reply("Options:\n1. Ship\n2. Test first\n\nRecommended next action: ship."),
+                         ["prose-choice"])
+
+    def test_prose_question_is_judged_on_the_turn_ending_like_the_stop_hook(self):
+        """Questions a handoff records, or a question heading, do not ask the user (Decision 13)."""
+        handoff = ("## Should the format change?\n\nThe handoff is written. Open questions for the next "
+                   "session:\n- Upload both releases?\n- Keep the repo?\n\nBoth wait for your reply there.\n\n"
+                   "Recommended next action: run `/clear`, then `/minime-orient`.")
+        self.assertEqual(self._findings_for_reply(handoff), [])
+        self.assertEqual(self._findings_for_reply("Done.\n\n- Shall I push?\n\nRecommended next action: push."),
+                         ["prose-question"])
 
     def test_reads_compressed_codex_rollouts_like_plain_ones(self):
         # Codex compresses older rollouts in place; skipping them hid most of a month.
