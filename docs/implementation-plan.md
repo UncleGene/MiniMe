@@ -8,7 +8,7 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
 
 ## Current state
 
-- 30 reusable skills and 2 internal skills, installed at user level on all
+- 28 reusable skills and 2 internal skills, installed at user level on all
   four host roots by `scripts/minime skills install --write`.
 - Review applies generic slop checks plus layer profiles for Python and agent
   skills/instructions; `review-eval` scores the installed reviewer on
@@ -181,6 +181,10 @@ User requests, not scheduled. Each goes through
   also reads `~/.claude/skills`. Check OpenCode's skill discovery against its
   documentation first; if it reads both, stop installing one of them for
   OpenCode and update the host table, README and CLI reference.
+- Remove deleted skills: `skills install --write` updates and creates but never
+  removes a host copy of a skill that left the catalog, so after a `git pull`
+  those copies stay installed. Check what `host-registration-audit` reports for
+  them first. Found 2026-12-09, when two skills were deleted by hand.
 - Per-project install (for example `<project>/.claude/skills`): not supported.
   It puts MiniMe files in a consuming repo, which Decision 3 and REQ-002
   forbid, so it needs that decision changed first. Today

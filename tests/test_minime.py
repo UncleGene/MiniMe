@@ -447,7 +447,7 @@ class SkillsSimilarCLITests(unittest.TestCase):
     def test_json_output_shape(self):
         result = subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts" / "minime"), "skills", "similar",
-             "skills/minime-claim-verifier", "--json"],
+             "skills/minime-scope-boundary", "--json"],
             capture_output=True,
             text=True,
         )
@@ -458,7 +458,7 @@ class SkillsSimilarCLITests(unittest.TestCase):
         self.assertIn("matches", output)
         self.assertIn("source", output)
         self.assertGreater(output["catalog_size"], 0)
-        self.assertEqual(output["matches"][0]["name"], "minime-claim-verifier")
+        self.assertEqual(output["matches"][0]["name"], "minime-scope-boundary")
         self.assertEqual(output["matches"][0]["score"], 1.0)
 
     def test_path_outside_repo_accepted(self):

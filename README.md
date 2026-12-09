@@ -31,7 +31,7 @@ Expect skill wording and hook rules to keep changing between versions.
 
 ## What you get
 
-- **30 skills** covering the development loop: starting and orienting in a
+- **28 skills** covering the development loop: starting and orienting in a
   project, requirements and specs, planning and replanning, choosing the next
   step, debugging, review, simplification, keeping docs in sync, commits and
   pre-publish cleanup. Every skill follows the same interaction rules: it
@@ -218,7 +218,7 @@ acceptance or safety text get a lighter set of checks.
 | Define | `minime-requirements-manager`, `minime-project-spec` |
 | Plan and route | `minime-implementation-step-selector`, `minime-replan`, `minime-course-correction-triage`, `minime-plan-review` |
 | Build and fix | `minime-systematic-debugging`, `minime-code-reviewer` |
-| Keep docs true | `minime-doc-sync`, `minime-agents-md-audit`, `minime-design-simplifier` |
+| Keep docs true | `minime-doc-sync`, `minime-design-simplifier` |
 | Ship | `minime-project-commit`, `minime-publish-prep` |
 
 **Skills other skills call.** You rarely need these by name, though each can
@@ -229,7 +229,7 @@ run on its own:
 | `minime-decision-prompt` | Every question to you: named options with pros, cons and impact. |
 | `minime-scope-boundary`, `minime-code-simplifier`, `minime-verification-gate` | Commit checks. |
 | `minime-doc-check` | Reports docs a change made stale, without editing; runs as a cheaper subagent in Claude Code. |
-| `minime-claim-verifier`, `minime-phase-quality-guard` | Plan review and phase transitions. |
+| `minime-phase-quality-guard` | Plan review and phase transitions. |
 | `minime-impact-analyzer` | Tracing a change across docs and code during triage and replanning. |
 | `minime-project-adr`, `minime-project-milestone`, `minime-system-updater`, `minime-validation-planner` | Writing decisions, milestones, architecture and test plans. |
 | `minime-context-handoff` | Handing work between sessions or agents. |

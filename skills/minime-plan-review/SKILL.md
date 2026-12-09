@@ -1,6 +1,6 @@
 ---
 name: minime-plan-review
-description: Run a full quality pass over the active plan and its supporting artifacts. Orchestrates minime-phase-quality-guard, minime-claim-verifier, minime-scope-boundary, and minime-doc-sync (document and all scopes) in sequence. Use before moving to a new implementation phase, before a major commit, or whenever the plan has grown significantly.
+description: Run a full quality pass over the active plan and its supporting artifacts. Orchestrates minime-phase-quality-guard, a factual-claim check, minime-scope-boundary, and minime-doc-sync (document and all scopes) in sequence. Use before moving to a new implementation phase, before a major commit, or whenever the plan has grown significantly.
 metadata:
   minime_kind: target-reusable
   model_tier: reasoning
@@ -47,7 +47,7 @@ phase and the artifacts it references:
 Flag any blocking gaps. Record: phase being reviewed, verdict
 (pass / needs correction / blocked), and the minimal corrections needed.
 
-### Check 2 — Factual claim verification (`minime-claim-verifier`)
+### Check 2 — Factual claim verification
 
 Using the plan's Verifiable Claims Index (from CLAUDE.md or equivalent),
 verify each listed numeric fact and reference against source:
@@ -152,7 +152,7 @@ Each entry names an owner skill. Delegate to the listed skill — read its file 
 follow its full procedure. Do not approximate from memory.
 
 - Blocking phase gap → `minime-phase-quality-guard` (per-phase rules)
-- Stale numeric facts → `minime-claim-verifier` → auto-fix or `minime-doc-sync`
+- Stale numeric facts → auto-fix, or `minime-doc-sync`
 - Out-of-scope changes → `minime-scope-boundary` → split or defer
 - Drifted plan claims → owner skill named in Check 4
 - Cross-doc drift surfaced in Check 5 → `minime-doc-sync` (`all`, apply mode)

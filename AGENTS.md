@@ -286,8 +286,7 @@ external approval, or unavailable environment.
 | Gate: enforce evidence before completion claims | `minime-verification-gate` |
 | Surgical mid-project plan change | `minime-replan` |
 | Pick the next implementation slice | `minime-implementation-step-selector` |
-| Verify a specific factual claim (path, count, flag, behavior) | `minime-claim-verifier` |
-| Sync docs with changes, check one doc, or sweep all docs (report-only/apply) | `minime-doc-sync` |
+| Sync docs with changes, check one doc (an agent instruction file included), or sweep all docs (report-only/apply) | `minime-doc-sync` |
 | Report docs a diff made stale, editing nothing (called by `minime-doc-sync`) | `minime-doc-check` |
 | Detect over-engineering in plan/architecture | `minime-design-simplifier` |
 | Check a diff stays in scope | `minime-scope-boundary` |
@@ -305,7 +304,6 @@ external approval, or unavailable environment.
 | Handoff between sessions | `minime-context-handoff` |
 | Write or refine a feature spec | `minime-project-spec` |
 | Plan tests and release gates | `minime-validation-planner` |
-| Audit an agent instruction file | `minime-agents-md-audit` |
 | Prepare a repo for publishing: privacy sweep, doc coherence, README, history | `minime-publish-prep` |
 | Systematic debugging (bugs, test failures, unexpected behavior) | `minime-systematic-debugging` |
 
@@ -315,10 +313,10 @@ Numeric facts that drift. Verify these against source before citing them.
 
 | Claim | Source | Current value |
 |---|---|---|
-| Target-reusable skill count | `scripts/minime skills list --json` | 30 |
+| Target-reusable skill count | `scripts/minime skills list --json` | 28 |
 | Internal skill count | `scripts/minime skills list --json` | 2 |
 | Test count | `python -m unittest discover -s tests` | Verify from the current run |
-| Registered host skills (per surface) | `scripts/minime host-registration-audit --skills-root <surface> --json` | 30 |
+| Registered host skills (per surface) | `scripts/minime host-registration-audit --skills-root <surface> --json` | 28 |
 | Installed surfaces | `scripts/minime skills install --json` | 4 (`~/.codex/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.copilot/skills`) |
 
 ## Key Invariants

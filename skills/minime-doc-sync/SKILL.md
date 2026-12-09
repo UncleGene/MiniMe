@@ -1,6 +1,6 @@
 ---
 name: minime-doc-sync
-description: Keep project documentation true to the code and to itself, scoped to recent changes, one document, or the whole doc set in report-only or apply mode. Use after commits or a release, when a document may be stale, or for a full documentation health check.
+description: Keep project documentation true to the code and to itself, scoped to recent changes, one document, or the whole doc set in report-only or apply mode. Use after commits or a release, when a document may be stale (an agent instruction file may also be bloated), or for a full documentation health check.
 metadata:
   minime_kind: target-reusable
   model_tier: reasoning
@@ -44,6 +44,14 @@ behaviors, contracts, error cases. Verify each against the code. Group them as
 still-true, drifted, removed or ambiguous. Do not reverse-engineer documents
 from code or propose new behavior; if a claim cannot be confirmed, report it as
 ambiguous rather than guessing.
+
+For an agent instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), also
+ask of each line whether removing it would cause an agent mistake; propose
+cutting generic advice and framework text, and linking out detail. Run its
+commands. For a rule agents keep missing, propose enforcement first (hook,
+script or CI check, then lint, then test); keep prose only for judgment calls.
+Add no gotcha without a real failure; keep emphasis on a rule agents skip
+until a check enforces it.
 
 ## Procedure — `all`
 
