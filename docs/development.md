@@ -54,8 +54,9 @@ scripts/minime host-registration-audit --skills-root ~/.copilot/skills --json
 ```
 
 Mypy uses its default checks. Run the host audits for the hosts whose skills
-folder you have installed into; a missing folder reports
-`host-skills-root-missing`.
+folder you have installed into, and once more with `--skills-root
+<profile>/skills` for each recorded Claude Code profile; a missing folder
+reports `host-skills-root-missing`.
 
 ## Why skills are copied
 

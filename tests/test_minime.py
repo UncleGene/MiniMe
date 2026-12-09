@@ -18,6 +18,10 @@ from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+# A run from a second Claude Code profile must not install into that real
+# profile: every test starts from the default profile (Decision 21).
+os.environ.pop("CLAUDE_CONFIG_DIR", None)
+
 _minime_path = REPO_ROOT / "scripts" / "minime"
 minime = types.ModuleType("minime")
 minime.__file__ = str(_minime_path)
@@ -1473,6 +1477,87 @@ print("Review done.\\n```json\\n" + json.dumps({"verdict": "fix", "findings": fi
                                      capture_output=True, text=True,
                                      env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
                 self.assertEqual(run.returncode, 0, run.stderr)
+
+
+class ClaudeProfileTests(unittest.TestCase):
+    """Decision 21: a second Claude Code profile, set up once with its variable,
+    stays covered by later installs, hooks and audits run without it."""
+
+    def _run(self, home: Path, *args: str, profile: Path | None = None) -> subprocess.CompletedProcess:
+        env = {**os.environ, "HOME": str(home)}
+        if profile:
+            env["CLAUDE_CONFIG_DIR"] = str(profile)
+        result = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "minime"), *args],
+                                capture_output=True, text=True, env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def test_install_records_the_profile_and_later_installs_keep_it_current(self):
+        with tempfile.TemporaryDirectory() as d:
+            home, profile = Path(d), Path(d) / "second"
+            for root in (home / ".claude" / "skills", profile / "skills"):
+                root.mkdir(parents=True)
+            self._run(home, "skills", "install", "--write", profile=profile)
+            self.assertEqual((home / ".config" / "minime" / "claude-profiles").read_text(), f"{profile}\n")
+            reviewer = profile / "skills" / "minime-code-reviewer" / "SKILL.md"
+            self.assertIn("\ncontext: fork\n", reviewer.read_text())
+            shutil.rmtree(reviewer.parent)
+            self._run(home, "skills", "install", "--write")
+            self.assertTrue(reviewer.is_file(), "an install without the variable must still reach the profile")
+            self._run(home, "host-registration-audit", "--skills-root", str(profile / "skills"))
+            self._run(home, "skills", "install", "--write", profile=profile)
+            self.assertEqual((home / ".config" / "minime" / "claude-profiles").read_text(), f"{profile}\n")
+
+    def test_hooks_go_to_every_profile_and_uninstall_clears_them(self):
+        with tempfile.TemporaryDirectory() as d:
+            home, profile = Path(d), Path(d) / "second"
+            profile.mkdir()
+            self._run(home, "claude-hook", "install", "--write", profile=profile)
+            gate = str(home / ".config" / "minime" / "claude-hooks" / "commit-gate")
+            for settings in (home / ".claude" / "settings.json", profile / "settings.json"):
+                commands = {h["command"] for e in json.loads(settings.read_text())["hooks"]["Stop"] for h in e["hooks"]}
+                self.assertEqual(commands, {gate})
+            self._run(home, "claude-hook", "uninstall", "--write")
+            for settings in (home / ".claude" / "settings.json", profile / "settings.json"):
+                self.assertEqual(json.loads(settings.read_text()), {})
+
+    def test_a_relative_profile_is_recorded_absolute_and_only_by_a_writing_install(self):
+        with tempfile.TemporaryDirectory() as d:
+            home, profile = Path(d), Path(d) / "second"
+            (profile / "skills").mkdir(parents=True)
+            listed = home / ".config" / "minime" / "claude-profiles"
+            for args in (("skills", "install"), ("skills", "install", "--write", "--skills-root", str(profile / "skills"))):
+                self._run(home, *args, profile=profile)
+                self.assertFalse(listed.exists(), args)
+            env = {**os.environ, "HOME": str(home), "CLAUDE_CONFIG_DIR": "second"}
+            result = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "minime"), "skills", "install",
+                                     "--write"], capture_output=True, text=True, env=env, cwd=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            # A relative path resolves against the working directory, which the OS reports resolved.
+            self.assertEqual(listed.read_text(), f"{Path(os.path.realpath(home)) / 'second'}\n")
+
+    def test_hook_install_never_creates_a_missing_profile(self):
+        with tempfile.TemporaryDirectory() as d:
+            home, gone, unset = Path(d), Path(d) / "gone", Path(d) / "never"
+            (home / ".config" / "minime").mkdir(parents=True)
+            (home / ".config" / "minime" / "claude-profiles").write_text(f"{gone}\n")
+            self._run(home, "claude-hook", "install", "--write", profile=unset)
+            self.assertTrue((home / ".claude" / "settings.json").is_file())
+            self.assertFalse(gone.exists() or unset.exists())
+            self.assertEqual((home / ".config" / "minime" / "claude-profiles").read_text(), f"{gone}\n")
+
+    def test_transcript_audit_reads_every_profile(self):
+        with tempfile.TemporaryDirectory() as d:
+            home, profile = Path(d), Path(d) / "second"
+            (home / ".config" / "minime").mkdir(parents=True)
+            (home / ".config" / "minime" / "claude-profiles").write_text(f"{profile}\n")
+            for projects in (home / ".claude" / "projects", profile / "projects"):
+                path = projects / "proj" / f"{projects.parent.name}-1.jsonl"
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps({"type": "user", "timestamp": "2026-10-01T00:00:00Z",
+                                            "message": {"role": "user", "content": "hi"}}) + "\n")
+            result = self._run(home, "transcript-audit", "--codex-root", str(home / "none"), "--json")
+            self.assertEqual(json.loads(result.stdout)["hosts"]["claude"]["sessions"], 2)
 
 
 class AgentHookCLITests(unittest.TestCase):

@@ -21,6 +21,8 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
 - One host-capability table (`HOSTS` in `scripts/minime`) drives install,
   audits, `review-eval` and hooks; a test adds a hypothetical host through it
   alone (REQ-011).
+- A second Claude Code profile set up once with `CLAUDE_CONFIG_DIR` gets the
+  same skills, hooks and transcript audit at every later install (Decision 21).
 - User-level enforcement: the slop-scan git hook and the agent commit gate for
   Claude Code and Codex. These and skill installation are the only CLI writes,
   besides `review-eval --run`'s temporary folder.

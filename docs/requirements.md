@@ -224,7 +224,8 @@ Status: active; implemented (`HOSTS` in `scripts/minime`). Type: core. Priority:
 
 Host differences are recorded in one host-capability table. The table gives
 each host's skills root, transcript location, choice UI, subagent, model and
-effort mechanism, headless command, read-only flags and hooks. The installer
+effort mechanism, headless command, read-only flags, hooks and profile
+directories. The installer
 and audits read the table. Skills contain no host-specific call syntax.
 
 Acceptance: a test adds a hypothetical host through the table alone; all

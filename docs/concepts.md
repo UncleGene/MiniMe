@@ -20,18 +20,19 @@ quality (REQ-010), and host portability (REQ-004/011). Scope is governed by
    `--write`, and `review-eval --run` alone uses a temporary folder.
 3. Host installation copies reusable `SKILL.md` files, and any flat
    `references/*.md`, into wrapper directories with generated
-   `agents/openai.yaml`. Host roots are Codex
-   `~/.codex/skills`, Claude Code `~/.claude/skills`, OpenCode
-   `~/.config/opencode/skills` and GitHub Copilot `~/.copilot/skills`. Default
-   installation uses existing roots; an explicit `--skills-root` selects one
-   existing directory. Internal skills stay here. Into `~/.claude/skills`,
-   a skill whose metadata declares `minime_context: fresh` is installed with
-   `context: fork`, `background: false` and its tier's model, so Claude Code
-   runs it in a subagent (Decision 14). One host-capability table in
-   `scripts/minime` (`HOSTS`) holds each host's skills root, transcripts,
-   choice UI, fork adapter, headless command and hooks; the installer, audits,
-   `review-eval` and hook installers read it, so a new host is one entry
-   (REQ-011).
+   `agents/openai.yaml`. Host roots are Codex `~/.codex/skills`, Claude Code
+   `~/.claude/skills`, OpenCode `~/.config/opencode/skills` and GitHub Copilot
+   `~/.copilot/skills`. Default installation uses existing roots; an explicit
+   `--skills-root` selects one existing directory. Internal skills stay here.
+   Into `~/.claude/skills`, a skill whose metadata declares `minime_context:
+   fresh` is installed with `context: fork`, `background: false` and its tier's
+   model, so Claude Code runs it in a subagent (Decision 14). A second Claude
+   Code profile (`CLAUDE_CONFIG_DIR`) set up once is recorded and covered by
+   every later install, hook install and transcript audit (Decision 21). One
+   host-capability table in `scripts/minime` (`HOSTS`) holds each host's skills
+   root, transcripts, choice UI, fork adapter, headless command and hooks; the
+   installer, audits, `review-eval` and hook installers read it, so a new host
+   is one entry (REQ-011).
 4. Hosts discover descriptions, load procedures, and execute them against the
    consuming project's own requirements and guide. MiniMe does not provide a
    workflow engine or enforce natural-language compliance.

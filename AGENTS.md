@@ -317,7 +317,7 @@ Numeric facts that drift. Verify these against source before citing them.
 | Internal skill count | `scripts/minime skills list --json` | 2 |
 | Test count | `python -m unittest discover -s tests` | Verify from the current run |
 | Registered host skills (per surface) | `scripts/minime host-registration-audit --skills-root <surface> --json` | 28 |
-| Installed surfaces | `scripts/minime skills install --json` | 4 (`~/.codex/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.copilot/skills`) |
+| Installed surfaces | `scripts/minime skills install --json` | 4 (`~/.codex/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.copilot/skills`), plus `<profile>/skills` per line of `~/.config/minime/claude-profiles` |
 
 ## Key Invariants
 

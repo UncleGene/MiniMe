@@ -47,13 +47,15 @@ scripts/minime skills install                  # dry run
 scripts/minime skills install --write          # install or update
 scripts/minime skills install --write --force  # also migrate old symlinked installs
 scripts/minime skills install --skills-root ~/.claude/skills --write  # one folder only
+CLAUDE_CONFIG_DIR=~/.claude2 scripts/minime skills install --write  # add a profile
 ```
 
 What it installs:
 
 - Every `target-reusable` skill, into every host folder that exists:
   `~/.codex/skills`, `~/.claude/skills`, `~/.config/opencode/skills` and
-  `~/.copilot/skills`. `--skills-root <path>` installs into that one folder
+  `~/.copilot/skills`, plus recorded Claude Code profiles (below).
+  `--skills-root <path>` installs into that one folder
   instead. Point it only at a user-level host folder, never at a folder
   inside a project: MiniMe must leave no files in your projects, and the
   command does not check this for you. `~/.agents/skills` is left out on purpose: Codex reads it as well
@@ -61,10 +63,16 @@ What it installs:
 - Each skill becomes a folder holding a regular copy of its `SKILL.md`, a
   generated `agents/openai.yaml` (Codex metadata) and a copy of its
   `references/` when it has one.
-- In `~/.claude/skills`, a skill marked `minime_context: fresh` (currently
-  `minime-code-reviewer` and `minime-doc-check`) gets `context: fork`,
-  `background: false` and its model (`sonnet` for the `fast` tier, otherwise
-  `inherit`) added to its frontmatter, so Claude Code runs it as a subagent.
+- Claude Code profiles: run with `CLAUDE_CONFIG_DIR` set to another existing
+  Claude Code config directory, `--write` records it in
+  `~/.config/minime/claude-profiles`. Every later install, with or without the
+  variable, also installs into each recorded profile's `skills` folder; remove
+  a line from that file to stop (Decision 21).
+- In `~/.claude/skills` and each recorded profile's `skills` folder, a skill
+  marked `minime_context: fresh` (currently `minime-code-reviewer` and
+  `minime-doc-check`) gets `context: fork`, `background: false` and its model
+  (`sonnet` for the `fast` tier, otherwise `inherit`) added to its
+  frontmatter, so Claude Code runs it as a subagent.
 
 Why copies, not symlinks: Codex does not load a symlinked `SKILL.md` and needs
 `agents/openai.yaml`, and Claude Code needs the changed frontmatter above. All
@@ -142,12 +150,14 @@ scripts/minime claude-hook uninstall --write
 Behavior:
 
 - Install copies `scripts/commit-gate` to
-  `~/.config/minime/claude-hooks/commit-gate` and adds a `PreToolUse` hook
-  for `Bash` and `AskUserQuestion`, a `Stop` hook, a `SessionStart` hook
-  for `compact` and a `UserPromptSubmit` hook to `~/.claude/settings.json`.
-  Other settings and hooks are kept, reinstalling does not add second entries
-  and widens an earlier `Bash`-only matcher, and an unreadable settings file
-  is refused. Uninstall removes only those entries and the copied script.
+  `~/.config/minime/claude-hooks/commit-gate` and adds a `PreToolUse` hook for
+  `Bash` and `AskUserQuestion`, a `Stop` hook, a `SessionStart` hook for
+  `compact` and a `UserPromptSubmit` hook to `~/.claude/settings.json` and to
+  the `settings.json` of every recorded Claude Code profile (see `skills
+  install`); run with `CLAUDE_CONFIG_DIR` set, install also records that
+  profile. Other settings and hooks are kept, reinstalling does not add second
+  entries and widens an earlier `Bash`-only matcher, and an unreadable settings
+  file is refused. Uninstall removes only those entries and the copied script.
 - Before each Bash call, the gate checks for a `git commit` command. It blocks
   the commit (exit 2, with a message to the agent) when the session has loaded
   a MiniMe skill but the current turn has not loaded `minime-project-commit` or
@@ -316,7 +326,8 @@ scripts/minime transcript-audit --since 2026-10-07 --json
 
 Behavior:
 
-- Reads `~/.claude/projects` and `~/.codex/sessions` (override with
+- Reads `~/.claude/projects`, the `projects` folder of every recorded Claude
+  Code profile, and `~/.codex/sessions` (override with
   `--claude-root` / `--codex-root`), including the `.jsonl.zst` files Codex
   compresses older rollouts into; OpenCode and Copilot are not parsed.
 - Counts MiniMe skill loads per skill: slash commands, Skill-tool calls,

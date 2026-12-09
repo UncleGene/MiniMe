@@ -103,6 +103,10 @@ scripts/minime codex-hook install --write   # Codex commit gate
   attribute; skip one commit with `SLOP_SCAN=off` or `--no-verify`.
 - Codex runs a user-level hook only after you trust it in `/hooks`.
 - `uninstall --write` removes a hook again.
+- A second Claude Code profile (`CLAUDE_CONFIG_DIR`): run
+  `skills install --write` and `claude-hook install --write` once with the
+  variable set. MiniMe records the profile, and later installs keep it
+  current without the variable.
 
 ### Updating
 

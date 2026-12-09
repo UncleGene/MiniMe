@@ -227,7 +227,8 @@ current position.
   shape, and a compacted session kept only the hook-checked rules.
 - Decision: `scripts/minime claude-hook|codex-hook install --write` copies
   `scripts/commit-gate` to a user-level directory and registers it in
-  `~/.claude/settings.json` or `~/.codex/hooks.json`. Sessions that have not
+  `~/.claude/settings.json` (and each recorded Claude Code profile's, Decision
+  21) or `~/.codex/hooks.json`. Sessions that have not
   loaded a MiniMe skill are never blocked. In the others:
   - `PreToolUse` on Bash blocks a `git commit` unless the current turn loaded
     `minime-project-commit` or `minime-self-commit` and the check skills:
@@ -474,3 +475,28 @@ current position.
   18), it covers only recorded steps and never starts a commit loop over
   unrecorded work. Revisited if the user redirects started recorded steps
   often.
+
+## Decision 21 — Claude Code profiles
+
+- Status: accepted.
+- Context: Claude Code can run from another config directory named by
+  `CLAUDE_CONFIG_DIR`, each with its own `skills/`, `settings.json` and
+  `projects/`. The user runs a second profile that way; it had no MiniMe
+  skills or hooks, so its sessions ran without the gates and were not audited.
+  Shells an agent runs inside a session may not see the variable, so an install
+  that only followed it would let the second profile go stale at every
+  in-session reinstall.
+- Decision: the host table gives Claude Code a profile rule: its paths under
+  `~/.claude` repeat for each profile. A `skills install --write` (without
+  `--skills-root`) or `claude-hook install --write` run with
+  `CLAUDE_CONFIG_DIR` set to an existing directory other than `~/.claude`
+  records it in `~/.config/minime/claude-profiles`. Install, the hook installer
+  and uninstaller and `transcript-audit` then cover `~/.claude`, every
+  recorded directory and the current variable, with or without the variable.
+  Installed skills there get the Claude Code fork frontmatter.
+- Alternatives: follow the variable only (the second profile drifts silently);
+  install with `--skills-root` (no fork frontmatter, hooks or audit); symlink
+  skills between profiles (unverified for Claude Code; hooks still missing).
+- Consequences: a profile stops being covered only when its line is removed
+  from the list file. The maintainer's local cost tooling still reads only
+  `~/.claude/projects`.

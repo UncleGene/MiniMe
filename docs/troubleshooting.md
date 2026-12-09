@@ -177,9 +177,16 @@ Codex runs a user-level hook only after you trust it in `/hooks`, and again
 after the hook changes.
 
 **`MINIME_E_HOOK_SETTINGS_UNREADABLE`.**
-`~/.claude/settings.json` or `~/.codex/hooks.json` is not valid JSON or has an
-unexpected `hooks` shape. Fix the file, then retry; MiniMe never overwrites a
-file it cannot read.
+`~/.claude/settings.json`, a recorded Claude Code profile's `settings.json` or
+`~/.codex/hooks.json` is not valid JSON or has an unexpected `hooks` shape.
+Fix the file, then retry; MiniMe never overwrites a file it cannot read.
+
+**A second Claude Code profile has no MiniMe skills or hooks.**
+Run `skills install --write` and `claude-hook install --write` once with
+`CLAUDE_CONFIG_DIR` set to that profile's existing folder; MiniMe records it in
+`~/.config/minime/claude-profiles`. A recorded profile without a `skills`
+folder gets no skills, and one whose folder is gone is skipped, never
+recreated. Remove its line from that file to stop covering it.
 
 **`MINIME_E_GIT_HOOKS_UNSAFE` or `MINIME_E_AGENT_HOOK_UNSAFE`.**
 The hook folder or copied script under `~/.config/minime/` is not a regular

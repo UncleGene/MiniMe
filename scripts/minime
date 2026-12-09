@@ -370,6 +370,11 @@ def _target_reusable_skills(root: Path) -> tuple[list[dict], list[dict]]:
 #   prompt, the reply file and the `model` and `effort` argv, which are left
 #   out when unset. `mention` is how a prompt names a skill.
 # hooks: where the agent commit gate goes, and its events (Decision 13).
+# profiles: a host that can run from several config directories (Decision 21).
+#   Paths above that start with `default` (skills_root, transcripts and
+#   hooks.settings) repeat for each profile: the default, every directory
+#   recorded in `list` by a `--write` install run with `env` set, and the
+#   current `env` value. The hook script under hooks.dir is shared.
 class HostSpec(TypedDict, total=False):
     name: str
     skills_root: str
@@ -378,6 +383,7 @@ class HostSpec(TypedDict, total=False):
     fork: dict[str, Any]
     headless: dict[str, Any]
     hooks: dict[str, Any]
+    profiles: dict[str, str]
 
 
 HOSTS: dict[str, HostSpec] = {
@@ -409,20 +415,73 @@ HOSTS: dict[str, HostSpec] = {
         "hooks": {"dir": "~/.config/minime/claude-hooks", "settings": "~/.claude/settings.json",
                   "events": {"PreToolUse": "Bash|AskUserQuestion", "Stop": None, "SessionStart": "compact",
                              "UserPromptSubmit": None}},
+        "profiles": {"env": "CLAUDE_CONFIG_DIR", "default": "~/.claude", "list": "~/.config/minime/claude-profiles"},
     },
     "opencode": {"name": "OpenCode", "skills_root": "~/.config/opencode/skills"},
     "copilot": {"name": "GitHub Copilot", "skills_root": "~/.copilot/skills"},
 }
 
 
+def _absolute(path: str | Path) -> Path:
+    """An absolute, normalized path; symlinks are kept as the user wrote them."""
+    return Path(os.path.abspath(Path(path).expanduser()))
+
+
+def _recorded_profiles(spec: dict[str, str]) -> list[str]:
+    listed = Path(spec["list"]).expanduser()
+    lines = listed.read_text(encoding="utf-8").split("\n") if listed.is_file() else []
+    return [line.strip() for line in lines if line.strip()]
+
+
+def _profile_dirs(host: str) -> list[str]:
+    """The host's config directories: its default, then the recorded ones and
+    the current one that exist, each once. A missing profile is never created."""
+    spec = HOSTS[host].get("profiles")
+    if not spec:
+        return []
+    found = {_absolute(spec["default"]): spec["default"]}
+    for directory in (*_recorded_profiles(spec), os.environ.get(spec["env"], "").strip()):
+        path = _absolute(directory) if directory else None
+        if path and path.is_dir():
+            found.setdefault(path, path.as_posix())
+    return list(found.values())
+
+
+def _per_profile(host: str, path: str) -> list[str]:
+    """A host-table path for each of the host's profiles."""
+    spec = HOSTS[host].get("profiles")
+    if not spec or not path.startswith(spec["default"] + "/"):
+        return [path]
+    return [directory + path.removeprefix(spec["default"]) for directory in _profile_dirs(host)]
+
+
+def _record_profile(host: str) -> None:
+    """Remember the current profile so later installs, run without its
+    variable, still reach it."""
+    spec = HOSTS[host].get("profiles")
+    current = os.environ.get(spec["env"], "").strip() if spec else ""
+    path = _absolute(current) if current else None
+    if not spec or not path or not path.is_dir():
+        return
+    recorded = _recorded_profiles(spec)
+    if path not in {_absolute(d) for d in (spec["default"], *recorded)}:
+        listed = Path(spec["list"]).expanduser()
+        listed.parent.mkdir(parents=True, exist_ok=True)
+        listed.write_text("".join(f"{d}\n" for d in (*recorded, path.as_posix())), encoding="utf-8")
+
+
 def _surface_roots() -> list[str]:
-    return [spec["skills_root"] for spec in HOSTS.values()]
+    return [root for host, spec in HOSTS.items() for root in _per_profile(host, spec["skills_root"])]
 
 
 def _host_for_root(surface_root: Path) -> HostSpec:
     """The table entry whose skills root this path is, matched by its suffix so
     a root under another home directory still maps to its host."""
-    path = surface_root.expanduser().as_posix()
+    path = _absolute(surface_root).as_posix()
+    # A profile's root sits anywhere, so match it exactly first.
+    for host, spec in HOSTS.items():
+        if any(path == _absolute(root).as_posix() for root in _per_profile(host, spec["skills_root"])):
+            return spec
     return next((spec for spec in HOSTS.values()
                  if path.endswith(spec["skills_root"].removeprefix("~"))), HostSpec())
 
@@ -1308,6 +1367,9 @@ def command_skills_install(args: argparse.Namespace) -> int:
     if explicit_root:
         surface_roots = [Path(explicit_root).expanduser()]
     else:
+        if do_write:
+            for host in HOSTS:
+                _record_profile(host)
         surface_roots = [
             Path(r).expanduser()
             for r in _surface_roots()
@@ -1698,12 +1760,16 @@ def _transcript_sessions(host: str, root: Path, since: str) -> tuple[list[dict],
     return sessions, eval_sessions
 
 
-def _transcript_audit(roots: dict[str, Path], since: str) -> dict:
+def _transcript_audit(roots: dict[str, list[Path]], since: str) -> dict:
     projects: dict[str, str] = {}
     hosts, findings = {}, []
     skill_loads: dict[str, int] = {}
-    for host, root in roots.items():
-        sessions, eval_sessions = _transcript_sessions(host, root, since)
+    for host, host_roots in roots.items():
+        sessions, eval_sessions = [], 0
+        for root in host_roots:
+            found, evals = _transcript_sessions(host, root, since)
+            sessions += found
+            eval_sessions += evals
         stats: dict[str, Any] = {"sessions": len(sessions), "sessions_with_minime": 0, "minime_turns": 0,
                                  "review_eval_sessions": eval_sessions,
                                  "tokens": {"main": dict.fromkeys(TOKEN_FIELDS, 0),
@@ -1743,8 +1809,11 @@ def _transcript_audit(roots: dict[str, Path], since: str) -> dict:
 
 
 def command_transcript_audit(args: argparse.Namespace) -> int:
-    roots = {host: Path(getattr(args, f"{host}_root") or HOSTS[host]["transcripts"]).expanduser()
-             for host in TRANSCRIPT_PARSERS}
+    roots: dict[str, list[Path]] = {}
+    for host in TRANSCRIPT_PARSERS:
+        explicit = getattr(args, f"{host}_root")
+        roots[host] = [Path(r).expanduser() for r in ([explicit] if explicit
+                                                     else _per_profile(host, HOSTS[host]["transcripts"]))]
     # Transcript timestamps are UTC strings; compare against UTC, not the offset given.
     since = args.since or ""
     try:
@@ -2063,29 +2132,20 @@ def _load_hook_settings(path: Path) -> dict:
 def command_agent_hook(args: argparse.Namespace) -> int:
     host = _agent_hooks()[args.host]
     script = Path(host["dir"]).expanduser() / "commit-gate"
-    settings_path = Path(host["settings"]).expanduser()
     if script.is_symlink() or (script.exists() and not script.is_file()):
         raise MiniMeError("MINIME_E_AGENT_HOOK_UNSAFE", f"{script} must be a regular file.",
                           "Remove it, then retry.")
-    settings = _load_hook_settings(settings_path)
-    hooks = settings.setdefault("hooks", {})
+    if args.action == "install" and args.write:
+        _record_profile(args.host)
+    # Read every settings file first, so an unreadable one stops before any write.
+    targets = [(path, _load_hook_settings(path))
+               for path in (Path(p).expanduser() for p in _per_profile(args.host, host["settings"]))]
 
     def ours(hook: object) -> bool:
         return isinstance(hook, dict) and hook.get("command") == str(script)
 
-    def installed(event: str) -> bool:
-        return any(ours(h) for e in hooks.get(event, []) if isinstance(e, dict) for h in e.get("hooks") or [])
-
-    events = " and ".join(f"{event} {matcher or ''}".rstrip() for event, matcher in host["events"].items())
-    if args.action == "install":
-        print(f"{host['name']} commit gate: {script} ({events} hook in {settings_path})")
-        if not args.write:
-            print("writes: none (dry-run; add --write to install)")
-            return 0
-        script.parent.mkdir(parents=True, exist_ok=True)
-        script.write_text((repo_root() / "scripts" / "commit-gate").read_text(encoding="utf-8"),
-                          encoding="utf-8")
-        script.chmod(0o755)
+    def install(settings_path: Path, settings: dict) -> None:
+        hooks = settings.setdefault("hooks", {})
         changed = False
         for event, matcher in host["events"].items():
             entry = next((e for e in hooks.get(event, []) if isinstance(e, dict)
@@ -2101,18 +2161,17 @@ def command_agent_hook(args: argparse.Namespace) -> int:
                     entry["matcher"] = matcher
                     changed = True
                 elif "matcher" in entry:
-                    print(f"note: kept the customized {event} matcher {entry.get('matcher')!r}; "
-                          f"MiniMe expects {matcher!r}")
+                    print(f"note: kept the customized {event} matcher {entry.get('matcher')!r} in "
+                          f"{settings_path}; MiniMe expects {matcher!r}")
         if changed:
             settings_path.parent.mkdir(parents=True, exist_ok=True)
             settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
-        print("Result: installed")
-        return 0
-    print(f"{host['name']} commit gate: remove {script} and its {settings_path} entries")
-    if not args.write:
-        print("writes: none (dry-run; add --write to uninstall)")
-        return 0
-    if any(installed(event) for event in list(hooks)):
+
+    def uninstall(settings_path: Path, settings: dict) -> None:
+        hooks = settings.get("hooks", {})
+        if not any(ours(h) for entries in hooks.values() for e in entries if isinstance(e, dict)
+                   for h in e.get("hooks") or []):
+            return
         for event in list(hooks):
             kept = []
             for entry in hooks[event]:
@@ -2128,6 +2187,29 @@ def command_agent_hook(args: argparse.Namespace) -> int:
         if not hooks:
             del settings["hooks"]
         settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+
+    events = " and ".join(f"{event} {matcher or ''}".rstrip() for event, matcher in host["events"].items())
+    if args.action == "install":
+        for settings_path, _ in targets:
+            print(f"{host['name']} commit gate: {script} ({events} hook in {settings_path})")
+        if not args.write:
+            print("writes: none (dry-run; add --write to install)")
+            return 0
+        script.parent.mkdir(parents=True, exist_ok=True)
+        script.write_text((repo_root() / "scripts" / "commit-gate").read_text(encoding="utf-8"),
+                          encoding="utf-8")
+        script.chmod(0o755)
+        for settings_path, settings in targets:
+            install(settings_path, settings)
+        print("Result: installed")
+        return 0
+    for settings_path, _ in targets:
+        print(f"{host['name']} commit gate: remove {script} and its {settings_path} entries")
+    if not args.write:
+        print("writes: none (dry-run; add --write to uninstall)")
+        return 0
+    for settings_path, settings in targets:
+        uninstall(settings_path, settings)
     script.unlink(missing_ok=True)
     if script.parent.is_dir() and not any(script.parent.iterdir()):
         script.parent.rmdir()
