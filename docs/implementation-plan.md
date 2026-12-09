@@ -24,6 +24,14 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
 - User-level enforcement: the slop-scan git hook and the agent commit gate for
   Claude Code and Codex. These and skill installation are the only CLI writes,
   besides `review-eval --run`'s temporary folder.
+- Data commit tier: a commit of paths a consuming repo marks with the
+  `commit-data` git attribute skips the doc, scope, simplifier and review
+  checks (Decisions 7/13). From its reinstall on 2026-11-28 to 2026-12-09, in
+  the data-heavy consuming project, 117 of 120 data-only commits ran no check
+  (the other 3 fell inside a full-tier commit's check sequence), mixed commits in
+  gated sessions ran the checks, and the gate refused 6 commands that chained
+  a `git log` or push after the commit, each retried alone on the next call.
+  Accepted as met on 2026-12-09: the gate keeps its single exact shape.
 - Claude Code question hooks (Decision 13) are in place: one question per
   choice-UI call, in the decision-prompt shape, and no prose question at the
   end of a MiniMe turn. A text option list at the end of a MiniMe turn is
@@ -89,17 +97,10 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Measure the data commit tier after 2026-12-05, a week after its widened
-commit shapes were reinstalled (2026-11-28): replay the data-heavy project's
-refused data-only commits against the gate and check the milestone's
-acceptance. Before then, add the published list prices of `claude-fable-5-2`
-and `gpt-6.2-sol` to the local cost tooling, which counts their turns at $0.
-
-The first measurement, 2026-11-20 to 2026-11-28: the gate refused 21 of that
-project's 118 data-only commits for their command shape, each retried
-successfully at once; 13 used shapes the shell cannot expand, which the gate
-now accepts, and 8 chained a push, log or echo after the commit, still
-refused.
+Start the stack-profiles milestone with Ruby, Rails and ERB: a layer profile
+and planted-defect fixtures, scored by `review-eval` on both verified hosts.
+Recount the uncovered-stack warnings first, since the demand order dates from
+2026-10-25.
 
 ## Cost baseline
 
@@ -138,8 +139,7 @@ with the full project gates.
 
 | Milestone | Goal | Acceptance |
 |---|---|---|
-| Data commit tier | A consuming repo marks its record paths with the neutral `commit-data` git attribute; `minime-project-commit` keeps them out of the doc, scope, simplifier and review checks, and a commit of data paths only takes the data tier, which runs only the project's full check; the Claude Code and Codex gate infers the data tier from the attribute on every staged path (Decisions 7/13). A tier line covers one commit in Claude Code; Codex transcripts are not parsed for commit results, so a Codex `light` line lasts the turn. Reinstalled 2026-11-20; the accepted commit shapes were widened on 2026-11-28, and the week restarts at their reinstall. | A week after reinstall, the data-heavy consuming project's transcripts show no data-tier commit-gate block and no reviewer or simplifier run on data-only commits, and mixed commits still run the checks on their non-data part. |
-| More stack profiles (lower priority) | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, counted on 2026-10-25. Ruby with Rails and ERB first (18 and 17 sessions), then Lua (16), then JavaScript (10). TypeScript (3), React and Vitest (0) wait until the warnings show demand; their marker rows in `stacks.md` stay so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
+| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, counted on 2026-10-25. Ruby with Rails and ERB first (18 and 17 sessions), then Lua (16), then JavaScript (10). TypeScript (3), React and Vitest (0) wait until the warnings show demand; their marker rows in `stacks.md` stay so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
 
 ## Candidate skill changes
 
