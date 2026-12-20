@@ -2336,7 +2336,8 @@ class DocumentationConsistencyTests(unittest.TestCase):
         self.assertTrue({"Host registration", "Fresh session", "Task outcomes",
                          "Product repo isolation"}.issubset(sections))
         self.assertIn("--skills-root", template)
-        for root in minime._surface_roots():
+        # The template names each host's default root; profile roots are machine-local.
+        for root in (spec["skills_root"] for spec in minime.HOSTS.values()):
             with self.subTest(root=root):
                 self.assertIn(root, template)
 
