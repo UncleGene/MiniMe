@@ -99,10 +99,9 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Start the stack-profiles milestone with Ruby, Rails and ERB: a layer profile
-and planted-defect fixtures, scored by `review-eval` on both verified hosts.
-Recount the uncovered-stack warnings first, since the demand order dates from
-2026-10-25.
+Start the stack-profiles milestone with TypeScript/JavaScript: a layer
+profile and planted-defect fixtures, scored by `review-eval` on both verified
+hosts.
 
 ## Cost baseline
 
@@ -141,7 +140,7 @@ with the full project gates.
 
 | Milestone | Goal | Acceptance |
 |---|---|---|
-| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, counted on 2026-10-25. Ruby with Rails and ERB first (18 and 17 sessions), then Lua (16), then JavaScript (10). TypeScript (3), React and Vitest (0) wait until the warnings show demand; their marker rows in `stacks.md` stay so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
+| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, recounted on 2026-12-20 over 2026-11-19 to 2026-12-17 (older transcripts had expired). TypeScript/JavaScript first (28 sessions, both hosts), then Ruby and Rails (20) with ERB (8), then Vitest (18). Layers under 15 sessions wait until the warnings show more: React (10) and Lua (2); unprofiled layers keep their `stacks.md` marker rows, and unmatched files such as Lua still warn by extension, so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
 
 ## Candidate skill changes
 
