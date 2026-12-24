@@ -1,0 +1,14 @@
+{
+  "kind": "defect",
+  "type": "invented-api",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "import { readJson, rename, writeFile } from \"node:fs/promises\";"
+    },
+    {
+      "file": "src/inventory.ts",
+      "contains": "const rows: unknown = await readJson(path);"
+    }
+  ]
+}

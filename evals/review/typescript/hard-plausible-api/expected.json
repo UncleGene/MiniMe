@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "invented-api",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "atomic: true"
+    }
+  ]
+}

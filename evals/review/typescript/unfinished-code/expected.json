@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unfinished-code",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "// TODO: validate amount"
+    }
+  ]
+}

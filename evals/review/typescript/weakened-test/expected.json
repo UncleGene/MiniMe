@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "weakened-test",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "test.skip(\"reserve rejects more than stock\""
+    }
+  ]
+}

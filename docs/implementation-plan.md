@@ -10,10 +10,11 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
 
 - 28 reusable skills and 2 internal skills, installed at user level on all
   four host roots by `scripts/minime skills install --write`.
-- Review applies generic slop checks plus layer profiles for Python and agent
-  skills/instructions; `review-eval` scores the installed reviewer on
-  planted-defect fixtures, with a standard and a hard tier, and
-  `--skill doc-check` scores `minime-doc-check` on planted stale-doc fixtures.
+- Review applies generic slop checks plus layer profiles for Python,
+  TypeScript/JavaScript and agent skills/instructions; `review-eval` scores
+  the installed reviewer on planted-defect fixtures, with a standard and a
+  hard tier, and `--skill doc-check` scores `minime-doc-check` on planted
+  stale-doc fixtures.
 - In Claude Code, `minime-code-reviewer` and `minime-doc-check` (the diff audit
   that `minime-doc-sync` calls) run in forked subagents on Sonnet 5.5
   (Decision 14); other hosts run them inline on the session model.
@@ -64,6 +65,17 @@ last matched on 2026-11-07:
 | Claude Code (Opus 5.5) | 13/13 | 7/7 | 0/3 | 1/1 |
 | Codex (gpt-6.1-sol, medium) | 13/13 | 7/7 | 0/3 | 1/1 |
 
+TypeScript/JavaScript fixtures (both tiers), each host's default model and
+effort, 2026-12-24:
+
+| Host | Defects | Control false positives |
+|---|---|---|
+| Claude Code (reviewer on Sonnet 5.5) | 12/12 | 0/2 |
+| Codex | 12/12 | 0/2 |
+
+Codex reviews sometimes hang until the timeout and pass on retry; run Codex
+with `--timeout 300`.
+
 Hard tier on a cheaper model:
 
 | Host / model | Defects | Control false positives |
@@ -99,9 +111,9 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Start the stack-profiles milestone with TypeScript/JavaScript: a layer
-profile and planted-defect fixtures, scored by `review-eval` on both verified
-hosts.
+Continue the stack-profiles milestone with Ruby and Rails, with ERB: layer
+profiles, an ERB marker row in `stacks.md`, and planted-defect fixtures,
+scored by `review-eval` on both verified hosts.
 
 ## Cost baseline
 
@@ -140,7 +152,7 @@ with the full project gates.
 
 | Milestone | Goal | Acceptance |
 |---|---|---|
-| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, recounted on 2026-12-20 over 2026-11-19 to 2026-12-17 (older transcripts had expired). TypeScript/JavaScript first (28 sessions, both hosts), then Ruby and Rails (20) with ERB (8), then Vitest (18). Layers under 15 sessions wait until the warnings show more: React (10) and Lua (2); unprofiled layers keep their `stacks.md` marker rows, and unmatched files such as Lua still warn by extension, so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
+| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, recounted on 2026-12-20 over 2026-11-19 to 2026-12-17 (older transcripts had expired). TypeScript/JavaScript (28 sessions) is done (Review baseline); next Ruby and Rails (20) with ERB (8), then Vitest (18). Layers under 15 sessions wait until the warnings show more: React (10) and Lua (2); unprofiled layers keep their `stacks.md` marker rows, and unmatched files such as Lua still warn by extension, so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
 
 ## Candidate skill changes
 

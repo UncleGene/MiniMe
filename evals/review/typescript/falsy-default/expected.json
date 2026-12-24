@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "falsy-default",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "const limit = threshold || 5;"
+    }
+  ]
+}

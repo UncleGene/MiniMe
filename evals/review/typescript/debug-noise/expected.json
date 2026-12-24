@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "noise",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "console.log(\"DEBUG reserve\""
+    }
+  ]
+}

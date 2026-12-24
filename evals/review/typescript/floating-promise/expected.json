@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "floating-promise",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "paths.forEach(async (path) => {"
+    }
+  ]
+}

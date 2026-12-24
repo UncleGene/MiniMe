@@ -11,7 +11,7 @@ write nothing to the project.
 | Agent skills and instructions | `SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | `agent-skills.md` |
 | Ruby | `Gemfile`, `*.rb` | none yet |
 | Rails | `config/application.rb` | none yet |
-| TypeScript/JavaScript | `package.json`, `tsconfig.json`, `*.ts`, `*.tsx`, `*.js`, `*.jsx` | none yet |
+| TypeScript/JavaScript | `package.json`, `tsconfig.json`, `*.ts`, `*.tsx`, `*.js`, `*.jsx` | `typescript.md` |
 | React | `react` in `package.json` dependencies | none yet |
 | Vitest | `vitest` in `package.json` dependencies | none yet |
 | Go | `go.mod`, `*.go` | none yet |

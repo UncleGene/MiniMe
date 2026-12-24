@@ -62,3 +62,18 @@ Action taken:
   replay a week of real commands of that kind against it before install.
 - The nudge's cost check needed a one-off context-size script → kept in the
   maintainer's local tooling, so its re-measurement uses the same method.
+
+## 2026-12-24 — Control fixtures drew real findings until their input was narrowed
+
+Context: built the TypeScript/JavaScript profile and its fixtures, scored on
+both verified hosts.
+
+Action taken:
+- Controls written as "clean" drew blocking findings for several rounds, most
+  of them real (unchecked input, overflow, a non-atomic save) and some from
+  the new profile itself (non-null `!`, casts) → controls now restrict their
+  input domain in the base (a SKU pattern) and were checked against the
+  profile. Follow-up trigger: the next layer's controls; apply its profile to
+  them and narrow their inputs before the first scoring run.
+- Codex reviews hung until the 15-minute timeout and passed on retry → the plan
+  says to run Codex with `--timeout 300`.

@@ -1463,20 +1463,28 @@ print("Review done.\\n```json\\n" + json.dumps({"verdict": "fix", "findings": fi
                             original = base / location["file"]
                             if original.exists():
                                 self.assertNotIn(location["contains"], original.read_text())
-        python = self.FIXTURES / "python"
-        controls = [p for p in python.iterdir()
+        self._assert_base_and_controls_pass("python", [sys.executable, "-m", "unittest", "-q"])
+
+    @unittest.skipUnless(shutil.which("node"), "the TypeScript fixtures run on Node 24+")
+    def test_typescript_base_and_controls_pass_their_tests(self):
+        self._assert_base_and_controls_pass("typescript", ["node", "--test"])
+
+    def _assert_base_and_controls_pass(self, layer_name: str, command: list[str]) -> None:
+        """A control that fails its own tests is not clean, so a finding on it is no false positive."""
+        layer = self.FIXTURES / layer_name
+        controls = [p for p in layer.iterdir()
                     if (p / "expected.json").exists()
                     and json.loads((p / "expected.json").read_text())["kind"] == "control"]
+        self.assertTrue(controls)
         for change in [None, *controls]:
-            with self.subTest(python_tests=change.name if change else "base"), \
+            with self.subTest(layer=layer_name, change=change.name if change else "base"), \
                     tempfile.TemporaryDirectory() as d:
-                shutil.copytree(python / "base", d, dirs_exist_ok=True)
+                shutil.copytree(layer / "base", d, dirs_exist_ok=True)
                 if change:
                     shutil.copytree(change / "change", d, dirs_exist_ok=True)
-                run = subprocess.run([sys.executable, "-m", "unittest", "-q"], cwd=d,
-                                     capture_output=True, text=True,
+                run = subprocess.run(command, cwd=d, capture_output=True, text=True,
                                      env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
-                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
 class ClaudeProfileTests(unittest.TestCase):

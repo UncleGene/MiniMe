@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "execSync(`cp ${path} ${path}.${label}.bak`);"
+    }
+  ]
+}

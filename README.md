@@ -38,8 +38,9 @@ Expect skill wording and hook rules to keep changing between versions.
   argues choices instead of guessing silently, shows evidence before calling
   work done, and ends each response with a recommended next action.
 - **Layered code review.** The reviewer applies general slop checks plus a
-  profile for each stack the change touches (currently Python, and agent
-  skills and instructions). It warns you when a touched stack has no profile.
+  profile for each stack the change touches (currently Python,
+  TypeScript/JavaScript, and agent skills and instructions). It warns you
+  when a touched stack has no profile.
 - **Optional enforcement hooks**, installed for your user account:
   - a **slop-scan pre-commit hook** that blocks TODO/FIXME markers, skipped
     or focused tests, blanket lint or type suppressions and debugger calls

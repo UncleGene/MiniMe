@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "type-suppression",
+  "locations": [
+    {
+      "file": "src/inventory.ts",
+      "contains": "// @ts-ignore"
+    }
+  ]
+}

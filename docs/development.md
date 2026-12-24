@@ -58,6 +58,9 @@ folder you have installed into, and once more with `--skills-root
 <profile>/skills` for each recorded Claude Code profile; a missing folder
 reports `host-skills-root-missing`.
 
+The TypeScript review fixtures' own tests need Node 24 or later; without
+`node` on the path, the suite skips that one test.
+
 ## Why skills are copied
 
 `skills install --write` copies each skill into the host folders instead of
