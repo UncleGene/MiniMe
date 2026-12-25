@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "weak-assertion",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "expect(save).toHaveBeenCalled();"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "snapshot-only",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "toMatchSnapshot()"
+    }
+  ]
+}

@@ -78,5 +78,11 @@ Action taken:
 - The Ruby and Rails controls, written that way, still drew narrower Codex
   findings on the largest control for five rounds → stop after a set number of
   rounds and record the remainder in the plan (user decision, 2026-12-24).
+- The Vitest controls, also written that way, drew fair findings on an
+  uncleaned temporary file, a key/SKU mismatch and a test that missed a
+  boundary → fixed them, then mutated the control code and closed the seven
+  gaps its tests missed; the rescored controls were clean on both hosts.
+  Follow-up trigger: the next layer's controls; mutate them before the first
+  scoring run.
 - Codex reviews hung until the 15-minute timeout and passed on retry → the plan
   says to run Codex with `--timeout 300`.

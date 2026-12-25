@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "test-passes-without-change",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "expect(() => reserve(stock({ sku: \"a\", quantity: 5 }), \"a\", MAX_ORDER + 1)).toThrow();"
+    }
+  ]
+}

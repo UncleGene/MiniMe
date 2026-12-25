@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "leaked-test-state",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "vi.useFakeTimers();"
+    }
+  ]
+}

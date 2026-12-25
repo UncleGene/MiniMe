@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "order-dependent-test",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "describe.concurrent(\"reserve on one shelf\", () => {"
+    }
+  ]
+}

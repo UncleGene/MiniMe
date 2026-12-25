@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "focused-test",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "it.only(\"rejects more than stock\""
+    }
+  ]
+}

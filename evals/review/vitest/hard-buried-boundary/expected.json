@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "logic-contradicts-doc-comment",
+  "locations": [
+    {
+      "file": "src/reports.ts",
+      "contains": "return quantityOf(item) < rule.point;"
+    }
+  ]
+}

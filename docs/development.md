@@ -60,7 +60,11 @@ reports `host-skills-root-missing`.
 
 The review fixtures' own tests need Node 24 or later for TypeScript, Ruby 3.3
 or later for Ruby, and Rails 8.1 with sqlite3 installed for Rails; the suite
-skips each of those tests when its runtime is missing.
+skips each of those tests when its runtime is missing. The suite does not run
+the Vitest fixtures, which need npm packages: after changing one, copy
+`evals/review/vitest/base` with the fixture's `change/` laid over it to a
+scratch folder, run `npm install`, then `npm test` and `npm run typecheck`.
+The base and controls must pass; some defect fixtures fail by design.
 
 ## Why skills are copied
 

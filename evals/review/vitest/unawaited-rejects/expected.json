@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unawaited-assertion",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "    expect(loadItems(path)).rejects.toThrow(message);"
+    }
+  ]
+}

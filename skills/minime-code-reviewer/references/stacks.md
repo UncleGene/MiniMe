@@ -13,8 +13,8 @@ write nothing to the project.
 | Rails | `config/application.rb` | `rails.md` (with `ruby.md`) |
 | ERB | `*.erb` | `rails.md` view checks |
 | TypeScript/JavaScript | `package.json`, `tsconfig.json`, `*.ts`, `*.tsx`, `*.js`, `*.jsx` | `typescript.md` |
-| React | `react` in `package.json` dependencies | none yet |
-| Vitest | `vitest` in `package.json` dependencies | none yet |
+| React | `react` in `package.json` `dependencies` or `devDependencies` | none yet |
+| Vitest | `vitest` in `package.json` `dependencies` or `devDependencies` | `vitest.md` (with `typescript.md`) |
 | Go | `go.mod`, `*.go` | none yet |
 | Rust | `Cargo.toml`, `*.rs` | none yet |
 | JVM | `pom.xml`, `build.gradle*`, `*.java`, `*.kt` | none yet |

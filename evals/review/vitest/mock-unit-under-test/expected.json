@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "mocks-unit-under-test",
+  "locations": [
+    {
+      "file": "src/reserve.test.ts",
+      "contains": "vi.mock(\"./inventory.ts\""
+    }
+  ]
+}

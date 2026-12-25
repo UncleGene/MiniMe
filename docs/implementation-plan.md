@@ -11,7 +11,8 @@ supported (Decision 4). Python 3.14+ is required for the CLI and tests.
 - 28 reusable skills and 2 internal skills, installed at user level on all
   four host roots by `scripts/minime skills install --write`.
 - Review applies generic slop checks plus layer profiles for Python,
-  TypeScript/JavaScript, Ruby, Rails with ERB and agent skills/instructions;
+  TypeScript/JavaScript, Vitest, Ruby, Rails with ERB and agent
+  skills/instructions;
   `review-eval` scores the installed reviewer on planted-defect fixtures, with
   a standard and a hard tier, and `--skill doc-check` scores
   `minime-doc-check` on planted stale-doc fixtures.
@@ -65,18 +66,23 @@ last matched on 2026-11-07:
 | Claude Code (Opus 5.5) | 13/13 | 7/7 | 0/3 | 1/1 |
 | Codex (gpt-6.1-sol, medium) | 13/13 | 7/7 | 0/3 | 1/1 |
 
-Later layers (both tiers), each host's default model and effort,
-2026-12-24; the uncovered warning now uses a Go fixture:
+Later layers (both tiers), each host's default model and effort, 2026-12-24
+(Vitest 2026-12-25); the uncovered warning now uses a Go fixture:
 
-| Host | TypeScript/JavaScript defects | Ruby defects | Rails/ERB defects | Control false positives | Uncovered warning |
-|---|---|---|---|---|---|
-| Claude Code (reviewer on Sonnet 5.5) | 12/12 | 12/12 | 12/12 | 0/6 | 1/1 |
-| Codex | 12/12 | 12/12 | 12/12 | 1/6 | 1/1 |
+| Host | TypeScript/JavaScript defects | Ruby defects | Rails/ERB defects | Vitest defects | Control false positives | Uncovered warning |
+|---|---|---|---|---|---|---|
+| Claude Code (reviewer on Sonnet 5.5) | 12/12 | 12/12 | 12/12 | 11/11 | 0/8 | 1/1 |
+| Codex | 12/12 | 12/12 | 12/12 | 11/11 | 1/8 | 1/1 |
 
 Codex's false positive is the Ruby `hard-control-reports` control: a final
 rule row ending in a lone `\r` is accepted. Each of five rounds on that control
 raised a new, narrower edge case, so it was recorded instead of fixed again
 (user decision, 2026-12-24).
+
+The first Vitest pass drew fair findings on its controls (1/2 on Claude Code,
+2/2 on Codex). After fixes to the base project, the controls and three defect
+fixtures, only those five fixtures were rescored; the other eight Vitest
+results predate small base fixes that left their planted defects unchanged.
 
 Codex reviews sometimes hang until the timeout and pass on retry; run Codex
 with `--timeout 300`.
@@ -116,10 +122,8 @@ cheaper routing must not raise the misfire counts.
 
 ## Next implementation step
 
-Continue the stack-profiles milestone with Vitest: a layer profile and
-planted-defect fixtures, scored by `review-eval` on both verified hosts.
-Write the controls against the profile, with narrowed inputs, before the
-first scoring run.
+No milestone is open. Pick the next one with the user from the candidate
+sections below.
 
 ## Cost baseline
 
@@ -151,14 +155,16 @@ Code misfires in the nudge's first week: `commit-unverified` 91,
 `no-next-action` 1, `prose-question` 0, against 119, 1 and 0 from 2026-11-10
 to 2026-11-16.
 
-## Open milestones
+## Candidate stack profiles
 
-Run them in this order. Each milestone is accepted when its check passes, along
-with the full project gates.
-
-| Milestone | Goal | Acceptance |
-|---|---|---|
-| More stack profiles | Profiles and fixtures in order of recorded demand: sessions outside MiniMe and review-eval whose review reported the stack uncovered, recounted on 2026-12-20 over 2026-11-19 to 2026-12-17 (older transcripts had expired). TypeScript/JavaScript (28 sessions), Ruby and Rails (20) and ERB (8) are done (Review baseline); next Vitest (18). Layers under 15 sessions wait until the warnings show more: React (10) and Lua (2); unprofiled layers keep their `stacks.md` marker rows, and unmatched files such as Lua still warn by extension, so the warnings keep counting (Decision 11). | Each layer's fixtures meet the pass threshold on both verified hosts. |
+Every layer with at least 15 sessions of recorded demand has a profile.
+Demand counts sessions outside MiniMe and `review-eval` whose review reported
+the stack uncovered, last counted on 2026-12-20 over 2026-11-19 to 2026-12-17.
+Layers under 15 sessions wait until the warnings show more: React (10) and
+Lua (2). Unprofiled layers keep their `stacks.md` marker rows, and unmatched
+files such as Lua still warn by extension, so the warnings keep counting
+(Decision 11). A new layer's fixtures must meet the pass threshold on both
+verified hosts.
 
 ## Candidate skill changes
 

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "real-network",
+  "locations": [
+    {
+      "file": "src/inventory.test.ts",
+      "contains": "await feedSize(\"https://feeds.example.com/acme/stock.json\")"
+    }
+  ]
+}
