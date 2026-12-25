@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "silent-coercion",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "item.quantity += count_text.to_i"
+    }
+  ]
+}

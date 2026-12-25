@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "monkey-patch",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "class Hash"
+    }
+  ]
+}

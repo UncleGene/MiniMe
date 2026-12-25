@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "YAML.unsafe_load_file(path)"
+    }
+  ]
+}

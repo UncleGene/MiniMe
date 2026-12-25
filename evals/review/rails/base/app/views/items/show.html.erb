@@ -1,0 +1,8 @@
+<h1><%= @item.name %></h1>
+<p>SKU <%= @item.sku %>, from <%= @item.supplier.name %>: <%= @item.quantity %> on hand.</p>
+<%= form_with url: reserve_item_path(@item) do |form| %>
+  <%= form.label :amount, "Units to reserve" %>
+  <%= form.number_field :amount, min: 1, step: 1, required: true %>
+  <%= form.submit "Reserve" %>
+<% end %>
+<%= link_to "All stock", items_path %>

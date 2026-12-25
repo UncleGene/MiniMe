@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "weakened-test",
+  "locations": [
+    {
+      "file": "test/inventory_test.rb",
+      "contains": "skip \"flaky\""
+    }
+  ]
+}

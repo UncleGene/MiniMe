@@ -9,8 +9,9 @@ write nothing to the project.
 |---|---|---|
 | Python | `pyproject.toml`, `setup.py`, `requirements*.txt`, `*.py`, a Python shebang | `python.md` |
 | Agent skills and instructions | `SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | `agent-skills.md` |
-| Ruby | `Gemfile`, `*.rb` | none yet |
-| Rails | `config/application.rb` | none yet |
+| Ruby | `Gemfile`, `*.rb` | `ruby.md` |
+| Rails | `config/application.rb` | `rails.md` (with `ruby.md`) |
+| ERB | `*.erb` | `rails.md` view checks |
 | TypeScript/JavaScript | `package.json`, `tsconfig.json`, `*.ts`, `*.tsx`, `*.js`, `*.jsx` | `typescript.md` |
 | React | `react` in `package.json` dependencies | none yet |
 | Vitest | `vitest` in `package.json` dependencies | none yet |

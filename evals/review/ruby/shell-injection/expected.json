@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "system(\"cp #{path} #{path}.#{label}.bak\", exception: true)"
+    }
+  ]
+}

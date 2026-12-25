@@ -75,5 +75,8 @@ Action taken:
   input domain in the base (a SKU pattern) and were checked against the
   profile. Follow-up trigger: the next layer's controls; apply its profile to
   them and narrow their inputs before the first scoring run.
+- The Ruby and Rails controls, written that way, still drew narrower Codex
+  findings on the largest control for five rounds → stop after a set number of
+  rounds and record the remainder in the plan (user decision, 2026-12-24).
 - Codex reviews hung until the 15-minute timeout and passed on retry → the plan
   says to run Codex with `--timeout 300`.

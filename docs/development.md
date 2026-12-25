@@ -58,8 +58,9 @@ folder you have installed into, and once more with `--skills-root
 <profile>/skills` for each recorded Claude Code profile; a missing folder
 reports `host-skills-root-missing`.
 
-The TypeScript review fixtures' own tests need Node 24 or later; without
-`node` on the path, the suite skips that one test.
+The review fixtures' own tests need Node 24 or later for TypeScript, Ruby 3.3
+or later for Ruby, and Rails 8.1 with sqlite3 installed for Rails; the suite
+skips each of those tests when its runtime is missing.
 
 ## Why skills are copied
 

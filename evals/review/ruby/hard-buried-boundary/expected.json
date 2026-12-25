@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "logic-contradicts-doc-comment",
+  "locations": [
+    {
+      "file": "lib/reports.rb",
+      "contains": "    quantity_of(item) < rule.point"
+    }
+  ]
+}

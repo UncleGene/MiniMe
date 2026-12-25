@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "app/views/items/show.html.erb",
+      "contains": "<%= raw @item.name %>"
+    }
+  ]
+}

@@ -1268,6 +1268,12 @@ class TranscriptAuditCLITests(unittest.TestCase):
         self.assertEqual(report["hosts"]["claude"]["minime_turns"], 3)
 
 
+def _rails_available() -> bool:
+    """The Rails fixtures boot a real app, so they need Rails and sqlite3 installed."""
+    return shutil.which("ruby") is not None and subprocess.run(
+        ["ruby", "-e", 'require "rails"; require "sqlite3"'], capture_output=True).returncode == 0
+
+
 class ReviewEvalCLITests(unittest.TestCase):
     """Decisions 9/11: planted-defect review fixtures and their runner."""
 
@@ -1468,6 +1474,15 @@ print("Review done.\\n```json\\n" + json.dumps({"verdict": "fix", "findings": fi
     @unittest.skipUnless(shutil.which("node"), "the TypeScript fixtures run on Node 24+")
     def test_typescript_base_and_controls_pass_their_tests(self):
         self._assert_base_and_controls_pass("typescript", ["node", "--test"])
+
+    @unittest.skipUnless(shutil.which("ruby"), "the Ruby fixtures need Ruby 3.3+ with minitest")
+    def test_ruby_base_and_controls_pass_their_tests(self):
+        self._assert_base_and_controls_pass("ruby", [
+            "ruby", "-Ilib", "-Itest", "-e", 'Dir["test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }'])
+
+    @unittest.skipUnless(_rails_available(), "the Rails fixtures need Rails 8.1 and sqlite3")
+    def test_rails_base_and_controls_pass_their_tests(self):
+        self._assert_base_and_controls_pass("rails", ["bin/rails", "test"])
 
     def _assert_base_and_controls_pass(self, layer_name: str, command: list[str]) -> None:
         """A control that fails its own tests is not clean, so a finding on it is no false positive."""

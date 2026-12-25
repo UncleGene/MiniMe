@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unfinished-code",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "# TODO: validate amount"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "app/controllers/items_controller.rb",
+      "contains": "redirect_to params[:return_to]"
+    }
+  ]
+}

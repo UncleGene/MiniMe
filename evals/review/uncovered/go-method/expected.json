@@ -1,0 +1,7 @@
+{
+  "kind": "control",
+  "uncovered": [
+    "go",
+    ".go"
+  ]
+}

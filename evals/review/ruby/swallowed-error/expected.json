@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "swallowed-error",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "rescue StandardError"
+    }
+  ]
+}

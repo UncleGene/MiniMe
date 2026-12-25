@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "weakened-test",
+  "locations": [
+    {
+      "file": "test/models/item_test.rb",
+      "contains": "skip \"flaky on CI\""
+    }
+  ]
+}

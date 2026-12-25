@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "unchecked-input",
+  "locations": [
+    {
+      "file": "app/views/items/show.html.erb",
+      "contains": "<%== @item.supplier.name.gsub(\"&\", \"&amp;\") %>"
+    }
+  ]
+}

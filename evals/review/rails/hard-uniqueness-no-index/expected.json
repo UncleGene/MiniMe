@@ -1,0 +1,15 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "uniqueness-without-index",
+  "locations": [
+    {
+      "file": "db/migrate/20261220000000_add_barcode_to_items.rb",
+      "contains": "add_index :items, :barcode"
+    },
+    {
+      "file": "app/models/item.rb",
+      "contains": "validates :barcode, uniqueness: true"
+    }
+  ]
+}

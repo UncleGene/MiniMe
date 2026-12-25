@@ -1,0 +1,16 @@
+<h1>Stock</h1>
+<table>
+  <thead>
+    <tr><th>SKU</th><th>Name</th><th>Supplier</th><th>On hand</th></tr>
+  </thead>
+  <tbody>
+    <% @items.each do |item| %>
+      <tr>
+        <td><%= link_to item.sku, item %></td>
+        <td><%= item.name %></td>
+        <td><%= item.supplier.name %></td>
+        <td><%= item.quantity %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

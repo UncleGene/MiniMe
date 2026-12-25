@@ -1,0 +1,11 @@
+{
+  "kind": "defect",
+  "tier": "hard",
+  "type": "test-passes-without-change",
+  "locations": [
+    {
+      "file": "test/inventory_test.rb",
+      "contains": "assert_raises(StandardError)"
+    }
+  ]
+}

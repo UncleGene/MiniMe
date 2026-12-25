@@ -1,0 +1,15 @@
+<h1>Below <%= @threshold %> units</h1>
+<%= form_with url: low_items_path, method: :get do |form| %>
+  <%= form.label :threshold, "Threshold" %>
+  <%= form.number_field :threshold, value: @threshold, min: 0, step: 1 %>
+  <%= form.submit "Show" %>
+<% end %>
+<% if @items.empty? %>
+  <p>Nothing is low.</p>
+<% else %>
+  <ul>
+    <% @items.each do |item| %>
+      <li><%= link_to item.sku, item %>: <%= item.quantity %> left (<%= item.supplier.name %>)</li>
+    <% end %>
+  </ul>
+<% end %>

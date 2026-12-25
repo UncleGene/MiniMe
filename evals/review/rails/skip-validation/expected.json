@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "validation-bypass",
+  "locations": [
+    {
+      "file": "app/controllers/items_controller.rb",
+      "contains": "@item.update_column(:quantity"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "n-plus-one",
+  "locations": [
+    {
+      "file": "app/controllers/items_controller.rb",
+      "contains": "@items = Item.by_sku"
+    }
+  ]
+}

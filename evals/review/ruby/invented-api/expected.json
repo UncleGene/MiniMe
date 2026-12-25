@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "invented-api",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "rows = JSON.parse_file(path)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "noise",
+  "locations": [
+    {
+      "file": "lib/inventory.rb",
+      "contains": "puts \"DEBUG reserve"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "defect",
+  "type": "swallowed-error",
+  "locations": [
+    {
+      "file": "app/controllers/items_controller.rb",
+      "contains": "rescue StandardError => e"
+    }
+  ]
+}
